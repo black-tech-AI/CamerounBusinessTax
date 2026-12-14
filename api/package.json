@@ -11,7 +11,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "start": "node lib/server.js",
+    "start": "node lib/interface/server.js",
     "dev": "tsx watch src/interface/server.ts",
     "test": "jest --selectProjects unit",
     "test:coverage": "jest --selectProjects unit --coverage",
