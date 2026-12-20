@@ -1,11 +1,11 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
   Image } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -50,7 +50,7 @@ export const LoginErrorScreen: React.FC = ({
 
       <View style={styles.content}>
         <Text style={styles.title}>Connexion</Text>
-        <Text style={styles.subtitle}>Échec de la connexion</Text>
+        <Text style={styles.subtitle}>Ã‰chec de la connexion</Text>
       </View>
 
       <View style={styles.errorBox}>
@@ -82,14 +82,14 @@ export const LoginErrorScreen: React.FC = ({
             color={COLORS.lightOnSurfaceVariant}
           />
           <Text style={styles.timerText}>
-            Réessayez dans quelques minutes. Compte verrouillé après 5 échecs.
+            RÃ©essayez dans quelques minutes. Compte verrouillÃ© aprÃ¨s 5 Ã©checs.
           </Text>
         </View>
       )}
 
       {attemptsRemaining > 1 && (
         <TouchableOpacity style={styles.retryBtn} onPress={onRetry}>
-          <Text style={styles.retryText}>Réessayer</Text>
+          <Text style={styles.retryText}>RÃ©essayer</Text>
         </TouchableOpacity>
       )}
 
@@ -101,7 +101,7 @@ export const LoginErrorScreen: React.FC = ({
             color={COLORS.statusDanger}
           />
           <Text style={styles.lockedText}>
-            Compte verrouillé. Réessayez dans 15 minutes ou utilisez SMS.
+            Compte verrouillÃ©. RÃ©essayez dans 15 minutes ou utilisez SMS.
           </Text>
         </View>
       )}
@@ -110,9 +110,9 @@ export const LoginErrorScreen: React.FC = ({
         style={styles.signupLink}
         onPress={() => navigation.navigate('ForgotPassword')}>
         <Text style={styles.signupText}>
-          Mot de passe oublié ?{
+          Mot de passe oubliÃ© ?{
             '\n'
-          }Réinitialisez votre mot de passe par SMS
+          }RÃ©initialisez votre mot de passe par SMS
         </Text>
       </TouchableOpacity>
     </View>

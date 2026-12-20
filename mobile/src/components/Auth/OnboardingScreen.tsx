@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   Image,
   StyleSheet,
   ScrollView } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -26,21 +26,21 @@ export const OnboardingScreen: React.FC = () => {
     {
       id: 1,
       icon: 'point_of_sale',
-      title: 'Saisissez vos ventes et dépenses en 10 secondes',
+      title: 'Saisissez vos ventes et dÃ©penses en 10 secondes',
       description:
-        'Notez chaque opération en FCFA avec le mode de paiement (MTN MoMo, Orange Money ou Espèces) et la photo du reçu.' },
+        'Notez chaque opÃ©ration en FCFA avec le mode de paiement (MTN MoMo, Orange Money ou EspÃ¨ces) et la photo du reÃ§u.' },
     {
       id: 2,
       icon: 'wifi_off',
-      title: 'Travaillez partout, même sans réseau',
+      title: 'Travaillez partout, mÃªme sans rÃ©seau',
       description:
-        'Toutes vos saisies restent enregistrées sur votre téléphone et se synchronisent automatiquement dès que la connexion revient.' },
+        'Toutes vos saisies restent enregistrÃ©es sur votre tÃ©lÃ©phone et se synchronisent automatiquement dÃ¨s que la connexion revient.' },
     {
       id: 3,
       icon: 'description',
-      title: 'Préparez votre DSF en toute sérénité',
+      title: 'PrÃ©parez votre DSF en toute sÃ©rÃ©nitÃ©',
       description:
-        'Vérifiez les alertes de cohérence et générez votre document préparatoire DSF (non transmis à l'administration).' },
+        'VÃ©rifiez les alertes de cohÃ©rence et gÃ©nÃ©rez votre document prÃ©paratoire DSF (non transmis Ã  l'administration).' },
   ];
 
   const handleStart = () => {
@@ -60,7 +60,7 @@ export const OnboardingScreen: React.FC = () => {
           />
           <Text style={styles.appName}>Cameroun Business Tax</Text>
         </View>
-        <Text style={styles.subtitle}>Mode hors réseau prêt</Text>
+        <Text style={styles.subtitle}>Mode hors rÃ©seau prÃªt</Text>
       </View>
       {slides.map((slide) => (
         <View key={slide.id} style={styles.slide}>

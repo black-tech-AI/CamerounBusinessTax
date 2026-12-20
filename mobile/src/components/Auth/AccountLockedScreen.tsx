@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   Image } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -82,30 +82,30 @@ export const AccountLockedScreen: React.FC = ({
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.title}>Compte temporairement verrouillé</Text>
+        <Text style={styles.title}>Compte temporairement verrouillÃ©</Text>
         <Text style={styles.subtitle}>
-          Pour protéger la comptabilité d'Épicerie Mokolo, attendez la fin du
-          délai ou réinitialisez votre mot de passe par SMS.
+          Pour protÃ©ger la comptabilitÃ© d'Ã‰picerie Mokolo, attendez la fin du
+          dÃ©lai ou rÃ©initialisez votre mot de passe par SMS.
         </Text>
       </View>
 
       {seconds > 60 && (
         <TouchableOpacity style={styles.resendBtn} onPress={goToReset}>
           <MaterialCommunityIcons name="sms" size={20} color={COLORS.brandRose} />
-          <Text style={styles.resendText}>Réinitialiser par SMS</Text>
+          <Text style={styles.resendText}>RÃ©initialiser par SMS</Text>
         </TouchableOpacity>
       )}
 
       {seconds <= 60 && (
         <TouchableOpacity style={styles.lockedBtn} disabled>
           <MaterialCommunityIcons name="lock" size={20} color={COLORS.statusDanger} />
-          <Text style={styles.lockedText}>Connexion bloquée</Text>
+          <Text style={styles.lockedText}>Connexion bloquÃ©e</Text>
         </TouchableOpacity>
       )}
 
       <View style={styles.footer}>
         <Text style={styles.supportText}>
-          Support Cameroun Business Tax · +237 677 00 00 00
+          Support Cameroun Business Tax Â· +237 677 00 00 00
         </Text>
       </View>
     </ScrollView>

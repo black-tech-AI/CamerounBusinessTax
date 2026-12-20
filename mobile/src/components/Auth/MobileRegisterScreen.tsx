@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   ScrollView,
   ViewProps,
   Image } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -26,9 +26,9 @@ export const MobileRegisterScreen: React.FC = () => {
   const [step, setStep] = useState(1);
   const [ownerName, setOwnerName] = useState('');
   const [ownerPhone, setOwnerPhone] = useState('');
-  const [shopName, setShopName] = useState('Épicerie Mokolo');
-  const [shopCity, setShopCity] = useState('Yaoundé · Marché Mokolo');
-  const [regime, setRegime] = useState('impot libératoire');
+  const [shopName, setShopName] = useState('Ã‰picerie Mokolo');
+  const [shopCity, setShopCity] = useState('YaoundÃ© Â· MarchÃ© Mokolo');
+  const [regime, setRegime] = useState('impot libÃ©ratoire');
   const [offlineEnabled, setOfflineEnabled] = useState(true);
 
   const nextStep = () => {
@@ -36,9 +36,9 @@ export const MobileRegisterScreen: React.FC = () => {
   };
 
   const steps = [
-    { title: 'Identité et téléphone', subtitle: 'Créez votre espace en moins de 2 minutes' },
-    { title: 'Votre activité', subtitle: 'Ces informations figureront sur votre document préparatoire DSF' },
-    { title: 'Régime fiscal et hors-ligne', subtitle: 'Modifiable à tout moment depuis votre profil' },
+    { title: 'IdentitÃ© et tÃ©lÃ©phone', subtitle: 'CrÃ©ez votre espace en moins de 2 minutes' },
+    { title: 'Votre activitÃ©', subtitle: 'Ces informations figureront sur votre document prÃ©paratoire DSF' },
+    { title: 'RÃ©gime fiscal et hors-ligne', subtitle: 'Modifiable Ã  tout moment depuis votre profil' },
   ];
 
   return (
@@ -54,7 +54,7 @@ export const MobileRegisterScreen: React.FC = () => {
           />
           <Text style={styles.appName}>Cameroun Business Tax</Text>
         </View>
-        <Text style={styles.subtitle}>Créer un compte</Text>
+        <Text style={styles.subtitle}>CrÃ©er un compte</Text>
       </View>
       {/* Step indicator */}
       <View style={styles.stepIndicator}>
@@ -82,7 +82,7 @@ export const MobileRegisterScreen: React.FC = () => {
       {/* Next button */}
       <TouchableOpacity style={styles.nextBtn} onPress={nextStep}>
         <Text style={styles.nextBtnText}>
-          {step === 3 ? 'Créer ma boutique' : 'Continuer'}
+          {step === 3 ? 'CrÃ©er ma boutique' : 'Continuer'}
         </Text>
       </TouchableOpacity>
     </ScrollView>
@@ -94,7 +94,7 @@ const Step1Identity = () => {
     <View style={styles.stepContent}>
       <Text style={styles.sectionTitle}>Votre compte entrepreneur</Text>
       <Text style={styles.sectionSubtitle}>
-        Créer votre espace en moins de 2 minutes pour suivre votre boutique.
+        CrÃ©er votre espace en moins de 2 minutes pour suivre votre boutique.
       </Text>
 
       <View style={styles.inputCard}>
@@ -109,7 +109,7 @@ const Step1Identity = () => {
 
       <View style={styles.inputCard}>
         <TextInput
-          placeholder="Téléphone mobile"
+          placeholder="TÃ©lÃ©phone mobile"
           value={ownerPhone}
           onChangeText={setOwnerPhone}
           keyboardType="phone"
@@ -124,9 +124,9 @@ const Step1Identity = () => {
   const Step2Activity = () => {
     return (
       <View style={styles.stepContent}>
-        <Text style={styles.sectionTitle}>Votre activité</Text>
+        <Text style={styles.sectionTitle}>Votre activitÃ©</Text>
         <Text style={styles.sectionSubtitle}>
-          Ces informations figureront sur votre document préparatoire DSF.
+          Ces informations figureront sur votre document prÃ©paratoire DSF.
         </Text>
 
         <View style={styles.inputCard}>
@@ -155,9 +155,9 @@ const Step1Identity = () => {
   const Step3Fiscal = () => {
     return (
       <View style={styles.stepContent}>
-        <Text style={styles.sectionTitle}>Régime fiscal et hors-ligne</Text>
+        <Text style={styles.sectionTitle}>RÃ©gime fiscal et hors-ligne</Text>
         <Text style={styles.sectionSubtitle}>
-          Modifiable à tout moment depuis votre profil.
+          Modifiable Ã  tout moment depuis votre profil.
         </Text>
 
         <View style={styles.inputCard}>
@@ -171,28 +171,28 @@ const Step1Identity = () => {
         <View style={styles.regimeOptions}>
           <View style={styles.regimeOption}>
             <TouchableOpacity
-              onPress={() => setRegime('impot libératoire')}
+              onPress={() => setRegime('impot libÃ©ratoire')}
               style={[
                 styles.regimeButton,
-                regime === 'impot libératoire' && styles.regimeButtonActive,
+                regime === 'impot libÃ©ratoire' && styles.regimeButtonActive,
               ]}>
-              <Text style={styles.regimeText}>Impôt libératoire</Text>
+              <Text style={styles.regimeText}>ImpÃ´t libÃ©ratoire</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.regimeOption}>
             <TouchableOpacity
-              onPress={() => setRegime('regime simplifié')}
+              onPress={() => setRegime('regime simplifiÃ©')}
               style={[
                 styles.regimeButton,
-                regime === 'regime simplifié' && styles.regimeButtonActive,
+                regime === 'regime simplifiÃ©' && styles.regimeButtonActive,
               ]}>
-              <Text style={styles.regimeText}>Régime simplifié</Text>
+              <Text style={styles.regimeText}>RÃ©gime simplifiÃ©</Text>
             </TouchableOpacity>
           </View>
         </View>
 
         <View style={styles.offlineToggle}>
-          <Text style={styles.offlineLabel}>Saisie sans réseau activée</Text>
+          <Text style={styles.offlineLabel}>Saisie sans rÃ©seau activÃ©e</Text>
           <View style={styles.switchContainer}>
             <View style={[
               styles.switch,

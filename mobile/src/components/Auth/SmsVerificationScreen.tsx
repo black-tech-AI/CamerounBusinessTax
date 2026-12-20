@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Alert,
   Image } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -53,7 +53,7 @@ export const SmsVerificationScreen: React.FC = () => {
 
   const resendCode = async () => {
     setResendTimer({ seconds: 120, disabled: false });
-    Alert.alert('Code renvoyé', 'Un nouveau code vous a été envoyé par SMS');
+    Alert.alert('Code renvoyÃ©', 'Un nouveau code vous a Ã©tÃ© envoyÃ© par SMS');
   };
 
   const verifyCode = async () => {
@@ -108,12 +108,12 @@ export const SmsVerificationScreen: React.FC = () => {
             />
             <Text style={styles.appName}>Cameroun Business Tax</Text>
           </View>
-          <Text style={styles.subtitle}>Vérification par SMS</Text>
+          <Text style={styles.subtitle}>VÃ©rification par SMS</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionText}>
-            Saisissez le code à 6 chiffres envoyé par SMS au :
+            Saisissez le code Ã  6 chiffres envoyÃ© par SMS au :
           </Text>
 
           <View style={styles.phoneDisplay}>

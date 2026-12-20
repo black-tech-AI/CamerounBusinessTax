@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Alert,
   Image } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -36,9 +36,9 @@ export const ForgotPasswordScreen: React.FC = () => {
   const dispatch = useRef();
 
   const steps = [
-    { label: 'Numéro', description: 'Entrez votre numéro pour recevoir un code' },
-    { label: 'Code', description: 'Envoyé au +237 677 42 18 90' },
-    { label: 'Nouveau mot de passe', description: 'Choisissez un mot de passe sécurisé' },
+    { label: 'NumÃ©ro', description: 'Entrez votre numÃ©ro pour recevoir un code' },
+    { label: 'Code', description: 'EnvoyÃ© au +237 677 42 18 90' },
+    { label: 'Nouveau mot de passe', description: 'Choisissez un mot de passe sÃ©curisÃ©' },
   ];
 
   const nextStep = () => {
@@ -51,7 +51,7 @@ export const ForgotPasswordScreen: React.FC = () => {
 
   const handleStep1 = async () => {
     if (!phone.trim()) {
-      Alert.alert('Erreur', 'Veuillez entrer votre téléphone');
+      Alert.alert('Erreur', 'Veuillez entrer votre tÃ©lÃ©phone');
       return;
     }
     setStep(2);
@@ -60,7 +60,7 @@ export const ForgotPasswordScreen: React.FC = () => {
   const handleStep2 = async () => {
     const fullCode = code.join('');
     if (fullCode.length !== 6) {
-      Alert.alert('Erreur', 'Veuillez entrer un code à 6 chiffres');
+      Alert.alert('Erreur', 'Veuillez entrer un code Ã  6 chiffres');
       return;
     }
     setStep(3);
@@ -68,14 +68,14 @@ export const ForgotPasswordScreen: React.FC = () => {
 
   const handleStep3 = async () => {
     if (newPassword.length < 8) {
-      Alert.alert('Erreur', 'Mot de passe trop court (8+ caractères)');
+      Alert.alert('Erreur', 'Mot de passe trop court (8+ caractÃ¨res)');
       return;
     }
     if (newPassword !== confirmPassword) {
       Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
       return;
     }
-    Alert.alert('Succès', 'Mot de passe modifié avec succès !');
+    Alert.alert('SuccÃ¨s', 'Mot de passe modifiÃ© avec succÃ¨s !');
     navigation.navigate('Login');
   };
 
@@ -96,7 +96,7 @@ export const ForgotPasswordScreen: React.FC = () => {
             />
             <Text style={styles.appName}>Cameroun Business Tax</Text>
           </View>
-          <Text style={styles.subtitle}>Réinitialiser le mot de passe</Text>
+          <Text style={styles.subtitle}>RÃ©initialiser le mot de passe</Text>
         </View>
 
         {/* Step indicator */}
@@ -143,9 +143,9 @@ export const ForgotPasswordScreen: React.FC = () => {
 const Step1Phone = ({ handleNext }: { handleNext: () => void }) => {
   return (
     <View style={styles.stepContent}>
-      <Text style={styles.stepTitle}>Mot de passe oublié</Text>
+      <Text style={styles.stepTitle}>Mot de passe oubliÃ©</Text>
       <Text style={styles.stepSubtitle}>
-        Entrez votre numéro pour recevoir un code par SMS.
+        Entrez votre numÃ©ro pour recevoir un code par SMS.
       </Text>
 
       <View style={styles.inputCard}>
@@ -171,9 +171,9 @@ const Step1Phone = ({ handleNext }: { handleNext: () => void }) => {
 const Step2Code = ({ handleNext, prev }: { handleNext: () => void; prev: () => void }) => {
   return (
     <View style={styles.stepContent}>
-      <Text style={styles.stepTitle}>Code de vérification</Text>
+      <Text style={styles.stepTitle}>Code de vÃ©rification</Text>
       <Text style={styles.stepSubtitle}>
-        Envoyé au +237 677 42 18 90
+        EnvoyÃ© au +237 677 42 18 90
       </Text>
 
       <View style={styles.codeGrid}>
@@ -221,7 +221,7 @@ const Step3NewPassword = ({
     <View style={styles.stepContent}>
       <Text style={styles.stepTitle}>Nouveau mot de passe</Text>
       <Text style={styles.stepSubtitle}>
-        Choisissez un mot de passe sécurisé.
+        Choisissez un mot de passe sÃ©curisÃ©.
       </Text>
 
       <View style={styles.inputCard}>
@@ -242,7 +242,7 @@ const Step3NewPassword = ({
             size={16}
             color={COLORS.statusSuccess}
           />
-          <Text style={styles.criteriaText}>Au moins 8 caractères</Text>
+          <Text style={styles.criteriaText}>Au moins 8 caractÃ¨res</Text>
         </View>
         <View style={styles.criteriaItem}>
           <MaterialCommunityIcons
@@ -258,7 +258,7 @@ const Step3NewPassword = ({
             size={16}
             color={COLORS.statusSuccess}
           />
-          <Text style={styles.criteriaText}>Au moins 1 caractère spécial</Text>
+          <Text style={styles.criteriaText}>Au moins 1 caractÃ¨re spÃ©cial</Text>
         </View>
       </View>
 

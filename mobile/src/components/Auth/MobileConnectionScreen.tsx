@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   ScrollView,
   Image,
   Alert } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -35,7 +35,7 @@ export const MobileConnectionScreen: React.FC = () => {
   const verifyOtp = async () => {
     const fullCode = code.join('');
     if (fullCode.length !== 6) {
-      Alert.alert('Erreur', 'Veuillez entrer un code à 6 chiffres');
+      Alert.alert('Erreur', 'Veuillez entrer un code Ã  6 chiffres');
       return;
     }
     navigation.replace('AppTabs');
@@ -59,9 +59,9 @@ export const MobileConnectionScreen: React.FC = () => {
       {/* Phone step */}
       {otpStep === 'phone' && (
         <View style={styles.stepPhone}>
-          <Text style={styles.stepTitle}>Numéro de téléphone</Text>
+          <Text style={styles.stepTitle}>NumÃ©ro de tÃ©lÃ©phone</Text>
           <Text style={styles.stepSubtitle}>
-            Saisissez votre téléphone pour vous connecter.
+            Saisissez votre tÃ©lÃ©phone pour vous connecter.
           </Text>
 
           <View style={styles.inputCard}>
@@ -89,7 +89,7 @@ export const MobileConnectionScreen: React.FC = () => {
               color={COLORS.lightPrimary}
             />
             <Text style={styles.alreadyConnectedText}>
-              Déjà connecté sur cet appareil ? Vos saisies hors ligne restent
+              DÃ©jÃ  connectÃ© sur cet appareil ? Vos saisies hors ligne restent
               accessibles sans connexion.
             </Text>
           </View>
@@ -99,9 +99,9 @@ export const MobileConnectionScreen: React.FC = () => {
       {/* OTP step */}
       {otpStep === 'otp' && (
         <View style={styles.stepOtp}>
-          <Text style={styles.stepTitle}>Code SMS à 6 chiffres</Text>
+          <Text style={styles.stepTitle}>Code SMS Ã  6 chiffres</Text>
           <Text style={styles.stepSubtitle}>
-            Envoyé au +237 677 42 18 90
+            EnvoyÃ© au +237 677 42 18 90
           </Text>
 
           <View style={styles.codeGrid}>

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { login } from '../../redux/authSlice';
@@ -43,7 +43,7 @@ export const LoginScreen: React.FC = () => {
 
   const handleLogin = async () => {
     if (!phone.trim() || !password.trim()) {
-      Alert.alert('Erreur', 'Veuillez entrer votre téléphone et mot de passe');
+      Alert.alert('Erreur', 'Veuillez entrer votre tÃ©lÃ©phone et mot de passe');
       return;
     }
 
@@ -64,21 +64,21 @@ export const LoginScreen: React.FC = () => {
           dispatch(login(data.accessToken, data.refreshToken, data.expiresIn));
           navigation.replace('AppTabs');
         } else {
-          Alert.alert('Erreur', data.message || 'Connexion réussie');
+          Alert.alert('Erreur', data.message || 'Connexion rÃ©ussie');
         }
       } else {
         const errorCode = data.error?.code;
-        let errorMessage = data.error?.message || 'Connexion échouée';
+        let errorMessage = data.error?.message || 'Connexion Ã©chouÃ©e';
 
         switch (errorCode) {
           case 'ACCOUNT_LOCKED':
-            errorMessage = `Compte verrouillé. Réessayez dans ${data.retryAfterSeconds}s`;
+            errorMessage = `Compte verrouillÃ©. RÃ©essayez dans ${data.retryAfterSeconds}s`;
             break;
           case 'INVALID_CREDENTIALS':
-            errorMessage = 'Mot de passe incorrect, réessayez';
+            errorMessage = 'Mot de passe incorrect, rÃ©essayez';
             break;
           case 'INVALID_PHONE':
-            errorMessage = 'Numéro de téléphone invalide';
+            errorMessage = 'NumÃ©ro de tÃ©lÃ©phone invalide';
             break;
           default:
             errorMessage = data.error?.message || 'Erreur de connexion';
@@ -110,13 +110,13 @@ export const LoginScreen: React.FC = () => {
             />
             <Text style={styles.appName}>Cameroun Business Tax</Text>
           </View>
-          <Text style={styles.subtitle}>Mode hors réseau prêt</Text>
+          <Text style={styles.subtitle}>Mode hors rÃ©seau prÃªt</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Connexion</Text>
           <Text style={styles.subText}>
-            Saisissez vos ventes et préparez votre DSF, même sans réseau.
+            Saisissez vos ventes et prÃ©parez votre DSF, mÃªme sans rÃ©seau.
           </Text>
         </View>
 
@@ -159,7 +159,7 @@ export const LoginScreen: React.FC = () => {
 
         <View style={styles.forgotPassword}>
           <Text style={styles.forgotText} onPress={() => navigation('ForgotPassword)}>
-            Mot de passe oublié ?
+            Mot de passe oubliÃ© ?
           </Text>
         </View>
 
@@ -177,7 +177,7 @@ export const LoginScreen: React.FC = () => {
         </View>
 
         <TouchableOpacity style={styles.signupButton} onPress={() => navigation('RegisterScreen')}>
-          <Text style={styles.signupText}>Créer un compte</Text>
+          <Text style={styles.signupText}>CrÃ©er un compte</Text>
           <MaterialCommunityIcons name="account-plus" size={20} color={COLORS.brandRose} />
         </TouchableOpacity>
       </ScrollView>
