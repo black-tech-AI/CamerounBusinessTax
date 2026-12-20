@@ -1,4 +1,4 @@
-﻿{
+{
   "expo": {
     "name": "CamerounBusinessTax",
     "slug": "cameroun-business-tax",
@@ -12,16 +12,35 @@
       "resizeMode": "contain",
       "backgroundColor": "#FFF5F7"
     },
-    "assetBundlePatterns": ["**/*"],
-    "ios": { "supportsTablet": true },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
+      "package": "com.camerounbusinesstax.mobile",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#FFF5F7"
       }
     },
-    "web": { "bundler": "metro", "favicon": "./assets/images/logo.png" },
-    "plugins": ["expo-router", "react-native-reanimated"]
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/images/logo.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "1138ca5a-dbce-41d2-9f77-95e789c597e2"
+      }
+    }
   }
 }
-

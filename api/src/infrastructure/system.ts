@@ -22,3 +22,4 @@ export class CryptoRecoveryCodeGenerator implements RecoveryCodeGenerator {
     return Array.from(randomBytes(12), (byte) => RECOVERY_ALPHABET[byte % RECOVERY_ALPHABET.length]).join("");
   }
 }
+
