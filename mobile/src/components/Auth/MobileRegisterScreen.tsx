@@ -6,10 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  MaterialCommunityIcons,
   ViewProps,
-  Image,
-} from 'react-native';
+  Image } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -20,14 +19,13 @@ const COLORS = {
   lightOutline: '#8F6F72',
   lightOnSurfaceVariant: '#5B4042',
   lightBackground: '#FFF5F7',
-  lightOnBackground: '#271719',
-};
+  lightOnBackground: '#271719' };
 
 export const MobileRegisterScreen: React.FC = () => {
   const navigation = useNavigation();
   const [step, setStep] = useState(1);
-  const [ownerName, setOwnerName] = useState('Aminatou Njoya');
-  const [ownerPhone, setOwnerPhone] = useState('677 42 18 90');
+  const [ownerName, setOwnerName] = useState('');
+  const [ownerPhone, setOwnerPhone] = useState('');
   const [shopName, setShopName] = useState('Épicerie Mokolo');
   const [shopCity, setShopCity] = useState('Yaoundé · Marché Mokolo');
   const [regime, setRegime] = useState('impot libératoire');
@@ -210,130 +208,107 @@ const Step1Identity = () => {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: COLORS.lightBackground,
-    },
+      backgroundColor: COLORS.lightBackground },
     headerContainer: {
       paddingTop: 40,
       alignItems: 'center',
-      marginBottom: 30,
-    },
+      marginBottom: 30 },
     logoWrapper: {
       alignItems: 'center',
-      marginBottom: 8,
-    },
+      marginBottom: 8 },
     logo: {
       width: 40,
       height: 40,
-      marginBottom: 8,
-    },
+      marginBottom: 8 },
     appName: {
       fontFamily: 'Inter_700Bold',
       fontSize: 24,
       color: COLORS.brandRose,
-      textAlign: 'center',
-    },
+      textAlign: 'center' },
     subtitle: {
       fontFamily: 'Inter_400Regular',
       fontSize: 12,
       color: COLORS.lightOnSurfaceVariant,
       marginTop: 4,
-      textAlign: 'center',
-    },
+      textAlign: 'center' },
     stepIndicator: {
       height: 20,
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
       marginBottom: 20,
-      marginTop: 10,
-    },
+      marginTop: 10 },
     stepDot: {
       width: 12,
       height: 1.5,
       borderRadius: 0.75,
       backgroundColor: 'rgba(255,255,255,0.3)',
       marginHorizontal: 4,
-      transition: 'background-color 0.3s',
-    },
+      transition: 'background-color 0.3s' },
     stepDotFilled: {
       width: 12,
       height: 1.5,
       borderRadius: 0.75,
-      backgroundColor: COLORS.brandRose,
-    },
+      backgroundColor: COLORS.brandRose },
     stepDotEmpty: {
       width: 12,
       height: 1.5,
       borderRadius: 0.75,
       backgroundColor: 'transparent',
       borderWidth: 1,
-      borderColor: 'rgba(255,255,255,0.3)',
-    },
+      borderColor: 'rgba(255,255,255,0.3)' },
     stepContent: {
-      padding: 0 20,
-    },
+      padding: 0 20 },
     sectionTitle: {
       fontFamily: 'Inter_600SemiBold',
       fontSize: 16,
       color: COLORS.lightOnSurface,
-      marginBottom: 4,
-    },
+      marginBottom: 4 },
     sectionSubtitle: {
       fontFamily: 'Inter_400Regular',
       fontSize: 12,
       color: COLORS.lightOnSurfaceVariant,
-      marginBottom: 20,
-    },
+      marginBottom: 20 },
     inputCard: {
       backgroundColor: 'rgba(255,255,255,0.9)',
       borderRadius: 12,
       padding: 16,
-      marginBottom: 16,
-    },
+      marginBottom: 16 },
     input: {
       fontFamily: 'Red Hat Mono',
       fontSize: 16,
-      height: 50,
-    },
+      height: 50 },
     regimeOptions: {
       flexDirection: 'row',
       gap: 8,
-      marginTop: 12,
-    },
+      marginTop: 12 },
     regimeOption: {
-      flex: 1,
-    },
+      flex: 1 },
     regimeButton: {
       backgroundColor: 'rgba(255,255,255,0.5)',
       borderRadius: 12,
       padding: 12,
       alignItems: 'center',
-      minHeight: 44,
-    },
+      minHeight: 44 },
     regimeButtonActive: {
-      backgroundColor: COLORS.brandRose,
-    },
+      backgroundColor: COLORS.brandRose },
     regimeText: {
       fontFamily: 'Inter_500Medium',
-      color: '#FFFFFF',
-    },
+      color: '#FFFFFF' },
     offlineToggle: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginTop: 16,
-    },
+      marginTop: 16 },
     offlineLabel: {
       fontFamily: 'Inter_400Regular',
       fontSize: 12,
-      color: COLORS.lightOnSurfaceVariant,
-    },
+      color: COLORS.lightOnSurfaceVariant },
     switchContainer: {
       width: 30,
       height: 16,
       borderRadius: 8,
-      backgroundColor: 'rgba(0,0,0,0.1)',
-    },
+      backgroundColor: 'rgba(0,0,0,0.1)' },
     switch: {
       width: 12,
       height: 12,
@@ -341,27 +316,22 @@ const Step1Identity = () => {
       backgroundColor: COLORS.brandRose,
       position: 'absolute',
       left: offlineEnabled ? 6 : 18,
-      transition: 'left 0.2s',
-    },
+      transition: 'left 0.2s' },
     nextBtn: {
       width: '100%',
       backgroundColor: COLORS.brandRose,
       borderRadius: 28,
       padding: 16,
       alignItems: 'center',
-      marginTop: 30,
-    },
+      marginTop: 30 },
     nextBtnText: {
       fontFamily: 'Inter_600SemiBold',
       fontSize: 16,
-      color: COLORS.lightOnPrimary,
-    },
+      color: COLORS.lightOnPrimary },
     progressText: {
       marginBottom: 16,
       textAlign: 'center',
       fontFamily: 'Inter_500Medium',
       fontSize: 14,
-      color: COLORS.lightPrimary,
-    },
-  });
+      color: COLORS.lightPrimary } });
 };

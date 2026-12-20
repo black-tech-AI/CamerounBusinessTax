@@ -4,10 +4,9 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  MaterialCommunityIcons,
   ScrollView,
-  Image,
-} from 'react-native';
+  Image } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -20,12 +19,10 @@ const COLORS = {
   lightBackground: '#FFF5F7',
   lightOnBackground: '#271719',
   statusDanger: '#BA1A1A',
-  lightOnError: '#FFFFFF',
-};
+  lightOnError: '#FFFFFF' };
 
 export const AccountLockedScreen: React.FC = ({
-  onResetPassword,
-}: {
+  onResetPassword }: {
   onResetPassword?: () => void;
 }) => {
   const navigation = useNavigation();
@@ -121,31 +118,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF5F7',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-  },
+    padding: 20 },
   headerContainer: {
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   logo: {
     width: 40,
     height: 40,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   header: {
     width: '100%',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   timerContainer: {
     width: 120,
     height: 120,
@@ -153,88 +144,73 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   timerCircle: {
     width: 80,
     height: 80,
     backgroundColor: '#FFF',
     borderRadius: 40,
     justifyContent: 'center',
-    alignItems: 'center',
-  },
+    alignItems: 'center' },
   timerMinutes: {
     fontFamily: 'Inter_700Bold',
     fontSize: 36,
-    color: COLORS.brandRose,
-  },
+    color: COLORS.brandRose },
   timerSeconds: {
     fontFamily: 'Inter_700Bold',
     fontSize: 36,
     color: COLORS.lightPrimary,
-    marginLeft: 4,
-  },
+    marginLeft: 4 },
   timerLabel: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
-    marginTop: 4,
-  },
+    marginTop: 4 },
   content: {
     maxWidth: 300,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   title: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 20,
     color: COLORS.lightOnSurface,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
     marginBottom: 24,
-    lineHeight: 20,
-  },
+    lineHeight: 20 },
   resendBtn: {
     width: '100%',
     backgroundColor: 'rgba(255,255,255,0.5)',
     borderRadius: 12,
     padding: 12,
     alignItems: 'center',
-    marginBottom: 20,
-  },
+    marginBottom: 20 },
   resendText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
-    color: COLORS.brandRose,
-  },
+    color: COLORS.brandRose },
   lockedBtn: {
     width: '100%',
     backgroundColor: '#E0E0E0',
     borderRadius: 12,
     padding: 12,
     alignItems: 'center',
-    marginBottom: 20,
-  },
+    marginBottom: 20 },
   lockedText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
-    color: '#666',
-  },
+    color: '#666' },
   footer: {
     width: '100%',
     marginTop: 40,
     padding: 12,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderColor: '#E0E0E0',
-  },
+    borderColor: '#E0E0E0' },
   supportText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
-    textAlign: 'center',
-  },
-});
+    textAlign: 'center' } });

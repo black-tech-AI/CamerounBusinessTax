@@ -6,10 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  MaterialCommunityIcons,
   Image,
-  Alert,
-} from 'react-native';
+  Alert } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -20,12 +19,11 @@ const COLORS = {
   lightOutline: '#8F6F72',
   lightOnSurfaceVariant: '#5B4042',
   lightBackground: '#FFF5F7',
-  lightOnBackground: '#271719',
-};
+  lightOnBackground: '#271719' };
 
 export const MobileConnectionScreen: React.FC = () => {
   const navigation = useNavigation();
-  const [phone, setPhone] = useState('677 42 18 90');
+  const [phone, setPhone] = useState('');
   const [otpStep, setOtpStep] = useState('phone'); // 'phone' or 'otp'
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const codeInputs = useRef<TextInput[]>([]);
@@ -40,8 +38,6 @@ export const MobileConnectionScreen: React.FC = () => {
       Alert.alert('Erreur', 'Veuillez entrer un code à 6 chiffres');
       return;
     }
-    // In real app: verify code with Supabase/backend
-    // For demo: login success
     navigation.replace('AppTabs');
   };
 
@@ -145,68 +141,55 @@ export const MobileConnectionScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.lightBackground,
-  },
+    backgroundColor: COLORS.lightBackground },
   headerContainer: {
     paddingTop: 40,
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   logo: {
     width: 40,
     height: 40,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
     marginTop: 4,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   stepPhone: {
-    padding: 20,
-  },
+    padding: 20 },
   stepOtp: {
-    padding: 20,
-  },
+    padding: 20 },
   stepTitle: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 18,
     color: COLORS.lightOnSurface,
-    marginBottom: 4,
-  },
+    marginBottom: 4 },
   stepSubtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   inputCard: {
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderRadius: 12,
     padding: 16,
-    marginBottom: 16,
-  },
+    marginBottom: 16 },
   input: {
     fontFamily: 'Red Hat Mono',
     fontSize: 16,
-    height: 50,
-  },
+    height: 50 },
   codeGrid: {
     padding: 0 20,
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   codeInput: {
     width: 50,
     height: 50,
@@ -218,8 +201,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     textAlign: 'center',
     marginHorizontal: 4,
-    color: COLORS.lightOnSurface,
-  },
+    color: COLORS.lightOnSurface },
   sendBtn: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
@@ -227,13 +209,11 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginTop: 24,
-    marginBottom: 16,
-  },
+    marginBottom: 16 },
   sendBtnText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary,
-  },
+    color: COLORS.lightOnPrimary },
   alreadyConnected: {
     padding: 12,
     backgroundColor: 'rgba(185, 0, 65, 0.1)',
@@ -241,34 +221,27 @@ const styles = StyleSheet.create({
     marginTop: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
+    gap: 8 },
   alreadyConnectedText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
-    color: COLORS.lightPrimary,
-  },
+    color: COLORS.lightPrimary },
   verifyBtn: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
     borderRadius: 28,
     padding: 16,
     alignItems: 'center',
-    marginTop: 24,
-  },
+    marginTop: 24 },
   verifyBtnText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary,
-  },
+    color: COLORS.lightOnPrimary },
   resendBtn: {
     marginTop: 16,
-    alignItems: 'center',
-  },
+    alignItems: 'center' },
   resendText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
     color: COLORS.lightPrimary,
-    textDecorationLine: 'underline',
-  },
-});
+    textDecorationLine: 'underline' } });

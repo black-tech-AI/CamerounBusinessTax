@@ -5,8 +5,8 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  ScrollView,
-} from 'react-native';
+  ScrollView } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -17,8 +17,7 @@ const COLORS = {
   lightOutline: '#8F6F72',
   lightOnSurfaceVariant: '#5B4042',
   lightBackground: '#FFF5F7',
-  lightOnBackground: '#271719',
-};
+  lightOnBackground: '#271719' };
 
 export const OnboardingScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -29,22 +28,19 @@ export const OnboardingScreen: React.FC = () => {
       icon: 'point_of_sale',
       title: 'Saisissez vos ventes et dépenses en 10 secondes',
       description:
-        'Notez chaque opération en FCFA avec le mode de paiement (MTN MoMo, Orange Money ou Espèces) et la photo du reçu.',
-    },
+        'Notez chaque opération en FCFA avec le mode de paiement (MTN MoMo, Orange Money ou Espèces) et la photo du reçu.' },
     {
       id: 2,
       icon: 'wifi_off',
       title: 'Travaillez partout, même sans réseau',
       description:
-        'Toutes vos saisies restent enregistrées sur votre téléphone et se synchronisent automatiquement dès que la connexion revient.',
-    },
+        'Toutes vos saisies restent enregistrées sur votre téléphone et se synchronisent automatiquement dès que la connexion revient.' },
     {
       id: 3,
       icon: 'description',
       title: 'Préparez votre DSF en toute sérénité',
       description:
-        'Vérifiez les alertes de cohérence et générez votre document préparatoire DSF (non transmis à l'administration).',
-    },
+        'Vérifiez les alertes de cohérence et générez votre document préparatoire DSF (non transmis à l'administration).' },
   ];
 
   const handleStart = () => {
@@ -96,39 +92,32 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#FFFFFF',
-  },
+    backgroundColor: '#FFFFFF' },
   headerContainer: {
     paddingTop: 40,
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   logo: {
     width: 60,
     height: 60,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
     marginTop: 4,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   slide: {
     marginBottom: 30,
-    padding: 40 20,
-  },
+    padding: 40 20 },
   iconContainer: {
     width: 80,
     height: 80,
@@ -136,39 +125,31 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   contentArea: {
-    marginBottom: 40,
-  },
+    marginBottom: 40 },
   title: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 20,
     color: COLORS.lightOnSurface,
     textAlign: 'center',
-    marginBottom: 12,
-  },
+    marginBottom: 12 },
   description: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
     textAlign: 'center',
-    lineHeight: 20,
-  },
+    lineHeight: 20 },
   actionBar: {
     padding: 20,
-    backgroundColor: COLORS.lightBackground,
-  },
+    backgroundColor: COLORS.lightBackground },
   btn: {
     backgroundColor: COLORS.brandRose,
     borderRadius: 28,
     padding: 16,
     alignItems: 'center',
-    justifyContent: 'center',
-  },
+    justifyContent: 'center' },
   btnText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary,
-  },
-});
+    color: COLORS.lightOnPrimary } });

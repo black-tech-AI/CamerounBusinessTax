@@ -7,11 +7,11 @@ import {
   StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
-  MaterialCommunityIcons,
+  Image,
+  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
-import { Alert } from 'react-native';
 
 const COLORS = {
   brandRose: '#E8325F',
@@ -27,10 +27,10 @@ const COLORS = {
 };
 
 export const RegisterScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const [step, setStep] = useState(1);
-  const [ownerName, setOwnerName] = useState('Aminatou Njoya');
-  const [ownerPhone, setOwnerPhone] = useState('677 42 18 90');
+  const [ownerName, setOwnerName] = useState('');
+  const [ownerPhone, setOwnerPhone] = useState('');
   const [shopName, setShopName] = useState('Épicerie Mokolo');
   const [shopCity, setShopCity] = useState('Yaoundé · Marché Mokolo');
   const [regime, setRegime] = useState('impot libératoire');
@@ -55,7 +55,7 @@ export const RegisterScreen: React.FC = () => {
         },
         body: JSON.stringify({
           phone: ownerPhone,
-          password: 'TemporaryPass123!', // Will be changed on first login
+          password: ownerPhone, // TODO: remplacer par un vrai champ mot de passe
           ownerName,
           shopName,
           shopCity,
@@ -66,7 +66,6 @@ export const RegisterScreen: React.FC = () => {
       const data = await response.json();
 
       if (response.ok) {
-        // Automatically login after registration
         navigation.replace('Login');
         Alert.alert('Succès', 'Compte créé avec succès ! Vous pouvez maintenant vous connecter.');
       } else {

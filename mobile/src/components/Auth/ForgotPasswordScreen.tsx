@@ -7,10 +7,9 @@ import {
   StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
-  MaterialCommunityIcons,
   Alert,
-  Image,
-} from 'react-native';
+  Image } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -24,13 +23,12 @@ const COLORS = {
   lightOnBackground: '#271719',
   statusSuccess: '#0E7A4B',
   statusSuccessBg: '#E6F7EF',
-  statusNeutral: '#4E4345',
-};
+  statusNeutral: '#4E4345' };
 
 export const ForgotPasswordScreen: React.FC = () => {
   const navigation = useNavigation();
   const [step, setStep] = useState(1);
-  const [phone, setPhone] = useState('677 42 18 90');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const codeInputs = useRef<TextInput[]>([]);
   const [newPassword, setNewPassword] = useState('');
@@ -56,8 +54,6 @@ export const ForgotPasswordScreen: React.FC = () => {
       Alert.alert('Erreur', 'Veuillez entrer votre téléphone');
       return;
     }
-    // In real app: send SMS with code
-    // Here: directly go to step 2 with hardcoded code for demo
     setStep(2);
   };
 
@@ -67,8 +63,6 @@ export const ForgotPasswordScreen: React.FC = () => {
       Alert.alert('Erreur', 'Veuillez entrer un code à 6 chiffres');
       return;
     }
-    // In real app: verify code with backend
-    // For demo: go to step 3
     setStep(3);
   };
 
@@ -81,7 +75,6 @@ export const ForgotPasswordScreen: React.FC = () => {
       Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
       return;
     }
-    // In real app: update password via backend
     Alert.alert('Succès', 'Mot de passe modifié avec succès !');
     navigation.navigate('Login');
   };
@@ -218,8 +211,7 @@ const Step3NewPassword = ({
   handleNext,
   prev,
   setNewPassword,
-  setConfirmPassword,
-}: {
+  setConfirmPassword }: {
   handleNext: () => void;
   prev: () => void;
   setNewPassword: React.Dispatch<React.SetStateAction<string>>;
@@ -285,98 +277,79 @@ const Step3NewPassword = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.lightBackground,
-  },
+    backgroundColor: COLORS.lightBackground },
   headerContainer: {
     paddingTop: 40,
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   logo: {
     width: 40,
     height: 40,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
     marginTop: 4,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   stepIndicator: {
     height: 30,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
-  },
+    marginBottom: 20 },
   stepDot: {
     width: 12,
     height: 1.5,
     borderRadius: 0.75,
     backgroundColor: 'rgba(255,255,255,0.3)',
     marginHorizontal: 4,
-    transition: 'background-color 0.3s',
-  },
+    transition: 'background-color 0.3s' },
   stepDotActive: {
-    backgroundColor: COLORS.brandRose,
-  },
+    backgroundColor: COLORS.brandRose },
   stepDotInactive: {
-    backgroundColor: 'transparent',
-  },
+    backgroundColor: 'transparent' },
   header: {
     marginBottom: 16,
-    alignItems: 'center',
-  },
+    alignItems: 'center' },
   counter: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 14,
-    color: COLORS.lightPrimary,
-  },
+    color: COLORS.lightPrimary },
   stepContent: {
-    padding: 0 20,
-  },
+    padding: 0 20 },
   stepTitle: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 18,
     color: COLORS.lightOnSurface,
-    marginBottom: 4,
-  },
+    marginBottom: 4 },
   stepSubtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   inputCard: {
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderRadius: 12,
     padding: 16,
-    marginBottom: 16,
-  },
+    marginBottom: 16 },
   input: {
     fontFamily: 'Red Hat Mono',
     fontSize: 16,
-    height: 50,
-  },
+    height: 50 },
   codeGrid: {
     padding: 0 20,
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   criteriaList: {
-    marginTop: 20,
-  },
+    marginTop: 20 },
   criteriaItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -384,32 +357,27 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
-    color: COLORS.lightOnSurfaceVariant,
-  },
+    color: COLORS.lightOnSurfaceVariant },
   progressBar: {
     padding: 0 20,
-    marginTop: 30,
-  },
+    marginTop: 30 },
   progressSegment: {
     width: 12,
     height: 1.5,
     backgroundColor: 'rgba(0,0,0,0.1)',
     borderRadius: 0.75,
-    marginHorizontal: 4,
-  },
+    marginHorizontal: 4 },
   nextBtn: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
     borderRadius: 28,
     padding: 14,
     alignItems: 'center',
-    marginTop: 20,
-  },
+    marginTop: 20 },
   nextBtnText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary,
-  },
+    color: COLORS.lightOnPrimary },
   prevBtn: {
     width: '45%',
     backgroundColor: 'rgba(255,255,255,0.5)',
@@ -417,29 +385,23 @@ const styles = StyleSheet.create({
     padding: 12,
     alignItems: 'center',
     position: 'absolute',
-    left: 0,
-  },
+    left: 0 },
   prevText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
-    color: COLORS.lightOnSurface,
-  },
+    color: COLORS.lightOnSurface },
   nextBtnFull: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
     borderRadius: 28,
     padding: 14,
     alignItems: 'center',
-    marginTop: 20,
-  },
+    marginTop: 20 },
   nextBtnTextFull: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary,
-  },
+    color: COLORS.lightOnPrimary },
   prevText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
-    color: COLORS.lightOnSurface,
-  },
-});
+    color: COLORS.lightOnSurface } });

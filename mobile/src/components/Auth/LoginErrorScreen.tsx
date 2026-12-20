@@ -4,9 +4,8 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  MaterialCommunityIcons,
-  Image,
-} from 'react-native';
+  Image } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -19,13 +18,11 @@ const COLORS = {
   lightBackground: '#FFF5F7',
   lightOnBackground: '#271719',
   statusDanger: '#BA1A1A',
-  lightOnError: '#FFFFFF',
-};
+  lightOnError: '#FFFFFF' };
 
 export const LoginErrorScreen: React.FC = ({
   attemptsRemaining = 3,
-  onRetry,
-}: {
+  onRetry }: {
   attemptsRemaining?: number;
   onRetry?: () => void;
 }) => {
@@ -128,72 +125,58 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-  },
+    padding: 20 },
   headerContainer: {
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   logo: {
     width: 40,
     height: 40,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   header: {
     width: '100%',
-    padding: 20,
-  },
+    padding: 20 },
   content: {
     marginBottom: 24,
-    alignItems: 'center',
-  },
+    alignItems: 'center' },
   title: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 22,
     color: COLORS.lightOnSurface,
-    marginBottom: 4,
-  },
+    marginBottom: 4 },
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
-    color: COLORS.lightOnSurfaceVariant,
-  },
+    color: COLORS.lightOnSurfaceVariant },
   errorBox: {
-    marginBottom: 20,
-  },
+    marginBottom: 20 },
   errorText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 18,
     color: COLORS.statusDanger,
-    marginTop: 8,
-  },
+    marginTop: 8 },
   attempts: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   attemptsText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
-    color: COLORS.lightOnSurfaceVariant,
-  },
+    color: COLORS.lightOnSurfaceVariant },
   attemptsRemaining: {
     fontFamily: 'Red Hat Mono',
     fontSize: 14,
-    color: COLORS.lightPrimary,
-  },
+    color: COLORS.lightPrimary },
   timerInfo: {
     marginBottom: 24,
     padding: 12,
@@ -203,47 +186,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
-  },
+    marginBottom: 20 },
   timerText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
-    marginLeft: 6,
-  },
+    marginLeft: 6 },
   retryBtn: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
     borderRadius: 28,
     padding: 14,
     alignItems: 'center',
-    marginBottom: 16,
-  },
+    marginBottom: 16 },
   retryText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary,
-  },
+    color: COLORS.lightOnPrimary },
   lockedInfo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     marginBottom: 24,
-    color: COLORS.statusDanger,
-  },
+    color: COLORS.statusDanger },
   lockedText: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 14,
-  },
+    fontSize: 14 },
   signupLink: {
     width: '100%',
     marginTop: 24,
-    alignItems: 'center',
-  },
+    alignItems: 'center' },
   signupText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
     color: COLORS.lightPrimary,
-    textAlign: 'center',
-  },
-});
+    textAlign: 'center' } });

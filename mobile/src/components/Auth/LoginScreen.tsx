@@ -8,12 +8,12 @@ import {
   StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
-  MaterialCommunityIcons,
+  Alert,
 } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { login } from '../../redux/authSlice';
-import { Alert } from 'react-native';
 
 // Import the app's color constants from the design system
 const COLORS = {
@@ -32,9 +32,9 @@ const COLORS = {
 };
 
 export const LoginScreen: React.FC = () => {
-  const navigation = useNavigation();
-  const [phone, setPhone] = useState('677 42 18 90');
-  const [password, setPassword] = useState('Mokolo2026!');
+  const navigation = useNavigation<any>();
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const phoneRef = useRef<TextInput>(null);
 
@@ -60,17 +60,13 @@ export const LoginScreen: React.FC = () => {
       const data = await response.json();
 
       if (response.ok) {
-        // Store the Supabase token received from the backend
-        // This token should be used for all subsequent API calls
         if (data.accessToken) {
-          // Dispatch the login action with the token
           dispatch(login(data.accessToken, data.refreshToken, data.expiresIn));
           navigation.replace('AppTabs');
         } else {
           Alert.alert('Erreur', data.message || 'Connexion réussie');
         }
       } else {
-        // Handle specific error codes
         const errorCode = data.error?.code;
         let errorMessage = data.error?.message || 'Connexion échouée';
 

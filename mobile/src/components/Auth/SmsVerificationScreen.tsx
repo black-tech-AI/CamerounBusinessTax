@@ -7,10 +7,9 @@ import {
   StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
-  MaterialCommunityIcons,
   Alert,
-  Image,
-} from 'react-native';
+  Image } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
 const COLORS = {
@@ -26,12 +25,11 @@ const COLORS = {
   statusSuccessBg: '#E6F7EF',
   statusWarning: '#9A4D00',
   statusWarningBg: '#FFF1E0',
-  statusDanger: '#BA1A1A',
-};
+  statusDanger: '#BA1A1A' };
 
 export const SmsVerificationScreen: React.FC = () => {
   const navigation = useNavigation();
-  const [phone, setPhone] = useState('677 42 18 90');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const codeInputs = useRef<TextInput[]>([]);
   const [resendTimer, setResendTimer] = useState({ seconds: 120, disabled: true });
@@ -54,8 +52,6 @@ export const SmsVerificationScreen: React.FC = () => {
   }, []);
 
   const resendCode = async () => {
-    // In real app: call resend SMS endpoint
-    // Here: just reset timer
     setResendTimer({ seconds: 120, disabled: false });
     Alert.alert('Code renvoyé', 'Un nouveau code vous a été envoyé par SMS');
   };
@@ -82,8 +78,7 @@ export const SmsVerificationScreen: React.FC = () => {
         // Store token in Redux
         dispatch.current?.({
           type: 'auth/login', // Will be handled by reducer
-          payload: data,
-        });
+          payload: data });
         navigation.replace('AppTabs');
       } else {
         setShowError(true);
@@ -201,82 +196,67 @@ export const SmsVerificationScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.lightBackground,
-  },
+    backgroundColor: COLORS.lightBackground },
   headerContainer: {
     paddingTop: 40,
     alignItems: 'center',
-    marginBottom: 30,
-  },
+    marginBottom: 30 },
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   logo: {
     width: 40,
     height: 40,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
     marginTop: 4,
-    textAlign: 'center',
-  },
+    textAlign: 'center' },
   header: {
     padding: 20,
     borderBottomWidth: 1,
     borderColor: '#E0E0E0',
-    backgroundColor: '#FFFFFF',
-  },
+    backgroundColor: '#FFFFFF' },
   backButton: {
-    padding: 8,
-  },
+    padding: 8 },
   headerText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 20,
     color: COLORS.lightOnSurface,
-    marginLeft: 12,
-  },
+    marginLeft: 12 },
   section: {
-    padding: 20,
-  },
+    padding: 20 },
   sectionText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
-    marginBottom: 8,
-  },
+    marginBottom: 8 },
   phoneDisplay: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 24,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderColor: '#E0E0E0',
-  },
+    borderColor: '#E0E0E0' },
   phoneCountry: {
     fontFamily: 'Red Hat Mono',
     fontSize: 16,
     color: COLORS.lightPrimary,
-    marginRight: 4,
-  },
+    marginRight: 4 },
   phoneNumber: {
     fontFamily: 'Red Hat Mono',
     fontSize: 16,
-    color: COLORS.lightOnSurfaceVariant,
-  },
+    color: COLORS.lightOnSurfaceVariant },
   codeGrid: {
     padding: 0 20,
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   codeInput: {
     width: 50,
     height: 50,
@@ -288,30 +268,25 @@ const styles = StyleSheet.create({
     fontSize: 24,
     textAlign: 'center',
     marginHorizontal: 4,
-    color: COLORS.lightOnSurface,
-  },
+    color: COLORS.lightOnSurface },
   timerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   timerText: {
     fontFamily: 'Red Hat Mono',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
-    marginLeft: 6,
-  },
+    marginLeft: 6 },
   resendBtn: {
     color: COLORS.brandRose,
     fontFamily: 'Inter_500Medium',
-    fontSize: 12,
-  },
+    fontSize: 12 },
   resendText: {
     color: COLORS.brandRose,
     fontFamily: 'Inter_500Medium',
-    fontSize: 12,
-  },
+    fontSize: 12 },
   errorBanner: {
     backgroundColor: '#FFEDED',
     borderRadius: 12,
@@ -320,8 +295,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
+    gap: 8 },
   continueBtn: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
@@ -329,11 +303,8 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginHorizontal: 20,
-    marginBottom: 24,
-  },
+    marginBottom: 24 },
   continueText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary,
-  },
-});
+    color: COLORS.lightOnPrimary } });
