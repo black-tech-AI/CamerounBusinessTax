@@ -1,4 +1,4 @@
-{
+﻿{
   "expo": {
     "name": "CamerounBusinessTax",
     "slug": "cameroun-business-tax",
@@ -21,6 +21,7 @@
       }
     },
     "web": { "bundler": "metro", "favicon": "./assets/images/logo.png" },
-    "plugins": ["expo-router"]
+    "plugins": ["expo-router", "react-native-reanimated"]
   }
 }
+
