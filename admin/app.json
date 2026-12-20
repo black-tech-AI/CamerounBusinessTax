@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Admin",
+    "slug": "admin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "admin",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": ["**/*"],
+    "ios": { "supportsTablet": true },
+    "android": {},
+    "web": { "bundler": "metro" },
+    "plugins": ["expo-router"]
+  }
+}
