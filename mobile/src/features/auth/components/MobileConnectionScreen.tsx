@@ -1,5 +1,6 @@
-﻿import { useRouter } from 'expo-router';
-import React, { useState, useRef } from 'react';
+﻿
+import { useRouter } from 'expo-router';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -8,7 +9,8 @@ import {
   StyleSheet,
   ScrollView,
   Image,
-  Alert } from 'react-native';
+  Alert,
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const COLORS = {
@@ -16,52 +18,105 @@ const COLORS = {
   lightPrimary: '#B90041',
   lightOnPrimary: '#FFFFFF',
   lightSurfaceBright: '#FFFFFF',
-  lightOutline: '#8F6F72',
+  lightOnSurface: '#271719',
   lightOnSurfaceVariant: '#5B4042',
   lightBackground: '#FFF5F7',
-  lightOnBackground: '#271719' };
+};
+
+type OtpStep = 'phone' | 'otp';
 
 export const MobileConnectionScreen: React.FC = () => {
   const router = useRouter();
+
   const [phone, setPhone] = useState('');
-  const [otpStep, setOtpStep] = useState('phone'); // 'phone' or 'otp'
+  const [otpStep, setOtpStep] = useState<OtpStep>('phone');
   const [code, setCode] = useState(['', '', '', '', '', '']);
-  const codeInputs = useRef<TextInput[]>([]);
 
-  const switchStep = (step: 'phone' | 'otp') => {
-    setOtpStep(step);
-  };
+  const codeInputs = useRef<
+    Array<React.ComponentRef<typeof TextInput> | null>
+  >([]);
 
-  const verifyOtp = async () => {
-    const fullCode = code.join('');
-    if (fullCode.length !== 6) {
-      Alert.alert('Erreur', 'Veuillez entrer un code Ã  6 chiffres');
+  // Vérification du numéro de téléphone
+  const sendOtp = () => {
+    const digits = phone.replace(/\D/g, '');
+    const localNumber = digits.startsWith('237')
+      ? digits.slice(3)
+      : digits;
+
+    if (!/^[26]\d{8}$/.test(localNumber)) {
+      Alert.alert(
+        'Numéro invalide',
+        'Veuillez saisir un numéro de téléphone camerounais valide.'
+      );
       return;
     }
-    router.replace('/(tabs)');
+
+    // TODO : connecter au service réel d'envoi SMS.
+    setOtpStep('otp');
+  };
+
+  // Vérification du code OTP
+  const verifyOtp = () => {
+    const fullCode = code.join('');
+
+    if (!/^\d{6}$/.test(fullCode)) {
+      Alert.alert(
+        'Erreur',
+        'Veuillez entrer un code à 6 chiffres.'
+      );
+      return;
+    }
+
+    // TODO : envoyer le code au backend pour vérification réelle.
+    Alert.alert(
+      'Vérification nécessaire',
+      'La vérification réelle du code SMS doit être connectée au serveur.'
+    );
+  };
+
+  // Renvoyer le code SMS
+  const resendOtp = () => {
+    // TODO : connecter au service de renvoi SMS.
+    Alert.alert(
+      'Code SMS',
+      'Le renvoi du code doit être connecté au service SMS.'
+    );
   };
 
   return (
     <ScrollView
       contentContainerStyle={styles.container}
       showsHorizontalScrollIndicator={false}
-      showsVerticalScrollIndicator={false}>
+      showsVerticalScrollIndicator={false}
+    >
+      {/* En-tête */}
       <View style={styles.headerContainer}>
         <View style={styles.logoWrapper}>
           <Image
             source={require('../../../../assets/images/logo.png')}
             style={styles.logo}
+            resizeMode="contain"
           />
-          <Text style={styles.appName}>Cameroun Business Tax</Text>
+
+          <Text style={styles.appName}>
+            Cameroun Business Tax
+          </Text>
         </View>
-        <Text style={styles.subtitle}>Connexion par SMS</Text>
+
+        <Text style={styles.subtitle}>
+          Connexion par SMS
+        </Text>
       </View>
-      {/* Phone step */}
+
+      {/* Étape 1 : numéro de téléphone */}
       {otpStep === 'phone' && (
         <View style={styles.stepPhone}>
-          <Text style={styles.stepTitle}>NumÃ©ro de tÃ©lÃ©phone</Text>
+          <Text style={styles.stepTitle}>
+            Numéro de téléphone
+          </Text>
+
           <Text style={styles.stepSubtitle}>
-            Saisissez votre tÃ©lÃ©phone pour vous connecter.
+            Saisissez votre téléphone pour vous connecter.
           </Text>
 
           <View style={styles.inputCard}>
@@ -69,68 +124,119 @@ export const MobileConnectionScreen: React.FC = () => {
               placeholder="+237 6XX XX XX XX"
               value={phone}
               onChangeText={setPhone}
-              keyboardType="phone"
+              keyboardType="phone-pad"
               autoCapitalize="none"
               style={styles.input}
               placeholderTextColor={COLORS.lightOnSurfaceVariant}
-              ref={codeInputs[0]}
             />
           </View>
 
-          <TouchableOpacity style={styles.sendBtn} onPress={verifyOtp}>
-            <MaterialCommunityIcons name="sms" size={20} color={COLORS.brandRose} />
-            <Text style={styles.sendBtnText}>Recevoir le code par SMS</Text>
+          <TouchableOpacity
+            style={styles.sendBtn}
+            onPress={sendOtp}
+          >
+            <MaterialCommunityIcons
+              name="message-text"
+              size={20}
+              color={COLORS.lightOnPrimary}
+            />
+
+            <Text style={styles.sendBtnText}>
+              Recevoir le code par SMS
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.alreadyConnected}>
             <MaterialCommunityIcons
-              name="wifi_off"
+              name="wifi-off"
               size={20}
               color={COLORS.lightPrimary}
             />
+
             <Text style={styles.alreadyConnectedText}>
-              DÃ©jÃ  connectÃ© sur cet appareil ? Vos saisies hors ligne restent
-              accessibles sans connexion.
+              Déjà connecté sur cet appareil ? Vos saisies
+              hors ligne restent accessibles sans connexion.
             </Text>
           </View>
         </View>
       )}
 
-      {/* OTP step */}
+      {/* Étape 2 : code OTP */}
       {otpStep === 'otp' && (
         <View style={styles.stepOtp}>
-          <Text style={styles.stepTitle}>Code SMS Ã  6 chiffres</Text>
+          <Text style={styles.stepTitle}>
+            Code SMS à 6 chiffres
+          </Text>
+
           <Text style={styles.stepSubtitle}>
-            EnvoyÃ© au +237 677 42 18 90
+            Envoyé au {phone}
           </Text>
 
           <View style={styles.codeGrid}>
-            {['', '', '', '', '', ''].map((_, i) => (
+            {code.map((digit, i) => (
               <TextInput
                 key={i}
-                inputMode="numeric"
+                ref={(ref) => {
+                  codeInputs.current[i] = ref;
+                }}
+                keyboardType="number-pad"
                 maxLength={1}
-                value={code[i]}
-                onChangeText={(text) => {
+                value={digit}
+                onChangeText={(value) => {
                   const newCode = [...code];
-                  newCode[i] = text;
+                  const numericValue = value
+                    .replace(/\D/g, '')
+                    .slice(-1);
+
+                  newCode[i] = numericValue;
                   setCode(newCode);
-                  if (text && i < 5) codeInputs.current[i + 1]?.focus();
-                  else if (!text && i > 0) codeInputs.current[i - 1]?.focus();
+
+                  if (numericValue && i < 5) {
+                    codeInputs.current[i + 1]?.focus();
+                  } else if (!numericValue && i > 0) {
+                    codeInputs.current[i - 1]?.focus();
+                  }
                 }}
                 style={styles.codeInput}
-                ref={codeInputs[i + 1]}
+                textAlign="center"
               />
             ))}
           </View>
 
-          <TouchableOpacity style={styles.verifyBtn} onPress={verifyOtp}>
-            <MaterialCommunityIcons name="check" size={20} color={COLORS.lightOnPrimary} />
-            <Text style={styles.verifyBtnText}>Valider et ouvrir ma boutique</Text>
+          <TouchableOpacity
+            style={styles.verifyBtn}
+            onPress={verifyOtp}
+          >
+            <MaterialCommunityIcons
+              name="check"
+              size={20}
+              color={COLORS.lightOnPrimary}
+            />
+
+            <Text style={styles.verifyBtnText}>
+              Valider et ouvrir ma boutique
+            </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.resendBtn} onPress={() => {}}>
-            <Text style={styles.resendText}>Renvoyer un code SMS</Text>
+          <TouchableOpacity
+            style={styles.resendBtn}
+            onPress={resendOtp}
+          >
+            <Text style={styles.resendText}>
+              Renvoyer un code SMS
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.resendBtn}
+            onPress={() => {
+              setOtpStep('phone');
+              setCode(['', '', '', '', '', '']);
+            }}
+          >
+            <Text style={styles.resendText}>
+              Modifier le numéro de téléphone
+            </Text>
           </TouchableOpacity>
         </View>
       )}
@@ -140,68 +246,100 @@ export const MobileConnectionScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: COLORS.lightBackground },
+    flexGrow: 1,
+    backgroundColor: COLORS.lightBackground,
+  },
+
   headerContainer: {
     paddingTop: 40,
     alignItems: 'center',
-    marginBottom: 30 },
+    marginBottom: 30,
+  },
+
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8 },
+    marginBottom: 8,
+  },
+
   logo: {
     width: 40,
     height: 40,
-    marginBottom: 8 },
+    marginBottom: 8,
+  },
+
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center' },
+    textAlign: 'center',
+  },
+
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
     marginTop: 4,
-    textAlign: 'center' },
+    textAlign: 'center',
+  },
+
   stepPhone: {
-    padding: 20 },
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+  },
+
   stepOtp: {
-    padding: 20 },
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+  },
+
   stepTitle: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 18,
     color: COLORS.lightOnSurface,
-    marginBottom: 4 },
+    marginBottom: 4,
+  },
+
   stepSubtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
-    marginBottom: 24 },
+    marginBottom: 24,
+  },
+
   inputCard: {
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderRadius: 12,
     padding: 16,
-    marginBottom: 16 },
+    marginBottom: 16,
+  },
+
   input: {
     fontFamily: 'Red Hat Mono',
     fontSize: 16,
-    height: 50 },
+    height: 50,
+    color: COLORS.lightOnSurface,
+  },
+
   codeGrid: {
-    padding: 0 20,
-    marginBottom: 24 },
+    flexDirection: 'row',
+    justifyContent: 'center',
+    paddingHorizontal: 0,
+    marginBottom: 24,
+  },
+
   codeInput: {
-    width: 50,
+    width: 42,
     height: 50,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    border: 2,
+    backgroundColor: COLORS.lightSurfaceBright,
+    borderWidth: 2,
     borderColor: COLORS.brandRose,
     fontFamily: 'Red Hat Mono',
     fontSize: 24,
-    textAlign: 'center',
     marginHorizontal: 4,
-    color: COLORS.lightOnSurface },
+    color: COLORS.lightOnSurface,
+  },
+
   sendBtn: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
@@ -209,11 +347,18 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginTop: 24,
-    marginBottom: 16 },
+    marginBottom: 16,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+  },
+
   sendBtnText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary },
+    color: COLORS.lightOnPrimary,
+  },
+
   alreadyConnected: {
     padding: 12,
     backgroundColor: 'rgba(185, 0, 65, 0.1)',
@@ -221,30 +366,45 @@ const styles = StyleSheet.create({
     marginTop: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8 },
+    gap: 8,
+  },
+
   alreadyConnectedText: {
+    flex: 1,
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
-    color: COLORS.lightPrimary },
+    color: COLORS.lightPrimary,
+  },
+
   verifyBtn: {
     width: '100%',
     backgroundColor: COLORS.brandRose,
     borderRadius: 28,
     padding: 16,
     alignItems: 'center',
-    marginTop: 24 },
+    marginTop: 24,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+  },
+
   verifyBtnText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary },
+    color: COLORS.lightOnPrimary,
+  },
+
   resendBtn: {
     marginTop: 16,
-    alignItems: 'center' },
+    alignItems: 'center',
+  },
+
   resendText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
     color: COLORS.lightPrimary,
-    textDecorationLine: 'underline' } });
-
+    textDecorationLine: 'underline',
+  },
+});
 
 export default MobileConnectionScreen;

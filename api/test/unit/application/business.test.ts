@@ -257,8 +257,7 @@ describe("fiscal years (UC15)", () => {
 
   it("starts on 1 January of the current year when the business has no year left to follow", async () => {
     const { businesses, openYear } = await setup();
-    const { createBusiness } = await import("../../../src/domain/business/business");
-    const bare = createBusiness({ id: "bare", ownerId: OWNER, input: shop, now: NOW });
+const { createBusiness } = await import("../../../src/domain/business/business.js");    const bare = createBusiness({ id: "bare", ownerId: OWNER, input: shop, now: NOW });
     await businesses.save(bare);
     expect(await openYear.execute({ ownerId: OWNER, businessId: "bare" })).toMatchObject({ startDate: "2026-01-01" });
   });

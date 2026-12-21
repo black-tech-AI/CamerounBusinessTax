@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "CamerounBusinessTax",
@@ -7,11 +8,6 @@
     "icon": "./assets/images/logo.png",
     "scheme": "camerounbusinesstax",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/images/logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFF5F7"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -32,7 +28,16 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/logo.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF5F7"
+        }
+      ]
     ],
     "extra": {
       "router": {

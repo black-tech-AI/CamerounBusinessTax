@@ -1,5 +1,6 @@
-﻿import { useRouter } from 'expo-router';
-import React, { useState, useRef, useEffect } from 'react';
+﻿
+import { useRouter } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -8,8 +9,10 @@ import {
   StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
+  Platform,
   Alert,
-  Image } from 'react-native';
+  Image,
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const COLORS = {
@@ -18,6 +21,7 @@ const COLORS = {
   lightOnPrimary: '#FFFFFF',
   lightSurfaceBright: '#FFFFFF',
   lightOutline: '#8F6F72',
+  lightOnSurface: '#271719',
   lightOnSurfaceVariant: '#5B4042',
   lightBackground: '#FFF5F7',
   lightOnBackground: '#271719',
@@ -25,168 +29,307 @@ const COLORS = {
   statusSuccessBg: '#E6F7EF',
   statusWarning: '#9A4D00',
   statusWarningBg: '#FFF1E0',
-  statusDanger: '#BA1A1A' };
+  statusDanger: '#BA1A1A',
+};
 
 export const SmsVerificationScreen: React.FC = () => {
   const router = useRouter();
+
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState(['', '', '', '', '', '']);
-  const codeInputs = useRef<TextInput[]>([]);
-  const [resendTimer, setResendTimer] = useState({ seconds: 120, disabled: true });
+  const [resendSeconds, setResendSeconds] = useState(120);
   const [showError, setShowError] = useState(false);
-  const dispatch = useRef();
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
-  // Timer logic
+  const codeInputs = useRef<
+    Array<React.ComponentRef<typeof TextInput> | null>
+  >([]);
+
+  // Compte à rebours du renvoi SMS
   useEffect(() => {
-    if (resendTimer.disabled) return;
-    const interval = setInterval(() => {
-      setResendTimer((prev) => {
-        if (prev.seconds <= 1) {
-          clearInterval(interval);
-          return { seconds: 120, disabled: true };
-        }
-        return { seconds: prev.seconds - 1, disabled: true };
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
+    if (resendSeconds <= 0) {
+      return;
+    }
 
-  const resendCode = async () => {
-    setResendTimer({ seconds: 120, disabled: false });
-    Alert.alert('Code renvoyÃ©', 'Un nouveau code vous a Ã©tÃ© envoyÃ© par SMS');
+    const interval = setInterval(() => {
+      setResendSeconds((previous) => Math.max(0, previous - 1));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [resendSeconds]);
+
+  // Formatage du temps
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${String(minutes).padStart(2, '0')}:${String(
+      remainingSeconds
+    ).padStart(2, '0')}`;
   };
 
-  const verifyCode = async () => {
-    const fullCode = code.join('');
-    if (fullCode.length !== 6) {
-      setShowError(true);
+  // Renvoi du code SMS
+  const resendCode = async () => {
+    if (resendSeconds > 0 || isResending) {
       return;
     }
 
     try {
+      setIsResending(true);
+
+      // TODO : appeler ici le service backend de renvoi SMS.
+      Alert.alert(
+        'Renvoi du code',
+        'Le service de renvoi SMS doit être connecté au backend.'
+      );
+
+      setCode(['', '', '', '', '', '']);
+      setShowError(false);
+
+      // À activer après confirmation de l'envoi réel par le serveur.
+      // setResendSeconds(120);
+    } catch (error) {
+      console.error('Resend SMS error:', error);
+      Alert.alert('Erreur', 'Impossible de renvoyer le code SMS.');
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  // Vérification du code SMS
+  const verifyCode = async () => {
+    const fullCode = code.join('');
+
+    if (!/^\d{6}$/.test(fullCode)) {
+      setShowError(true);
+      Alert.alert(
+        'Code incomplet',
+        'Veuillez saisir les 6 chiffres du code reçu par SMS.'
+      );
+      return;
+    }
+
+    try {
+      setIsVerifying(true);
+      setShowError(false);
+
+      /*
+       * IMPORTANT :
+       * Cette URL et le format de la requête doivent correspondre
+       * aux routes réellement exposées par ton backend.
+       *
+       * Ne pas envoyer un code OTP dans le champ password,
+       * sauf si ton backend prévoit explicitement ce fonctionnement.
+       */
+
       const response = await fetch(
-        `http://10.0.2.2:3000/v1/auth/login`,
+        'http://10.0.2.2:3000/v1/auth/verify-sms',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, password: fullCode }), // Using password field for code
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            phone,
+            code: fullCode,
+          }),
         }
       );
+
       const data = await response.json();
 
-      if (response.ok) {
-        // Store token in Redux
-        dispatch.current?.({
-          type: 'auth/login', // Will be handled by reducer
-          payload: data });
+      if (!response.ok) {
+        setShowError(true);
+
+        Alert.alert(
+          'Erreur',
+          data?.error?.message ||
+            data?.message ||
+            'Code SMS invalide ou expiré.'
+        );
+
+        return;
+      }
+
+      // TODO : enregistrer le token retourné par le backend
+      // dans le système de stockage sécurisé de l'application.
+
+      if (data?.token) {
         router.replace('/(tabs)');
       } else {
-        setShowError(true);
-        Alert.alert('Erreur', data.error?.message || 'Code invalide');
+        Alert.alert(
+          'Réponse du serveur',
+          'Le code a été traité, mais aucun token de connexion n’a été retourné.'
+        );
       }
     } catch (error) {
       console.error('Verification error:', error);
-      Alert.alert('Erreur', 'Impossible de joindre le serveur');
+
+      Alert.alert(
+        'Erreur de connexion',
+        'Impossible de joindre le serveur. Vérifiez votre connexion.'
+      );
+    } finally {
+      setIsVerifying(false);
     }
   };
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: COLORS.lightBackground }}
-      keyboardVerticalOffset={100}
-      behavior="padding">
+      style={styles.keyboardContainer}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <ScrollView
         contentContainerStyle={styles.container}
         showsHorizontalScrollIndicator={false}
-        showsVerticalScrollIndicator={false}>
-
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* En-tête */}
         <View style={styles.headerContainer}>
           <View style={styles.logoWrapper}>
             <Image
               source={require('../../../../assets/images/logo.png')}
               style={styles.logo}
+              resizeMode="contain"
             />
-            <Text style={styles.appName}>Cameroun Business Tax</Text>
+
+            <Text style={styles.appName}>
+              Cameroun Business Tax
+            </Text>
           </View>
-          <Text style={styles.subtitle}>VÃ©rification par SMS</Text>
+
+          <Text style={styles.subtitle}>
+            Vérification par SMS
+          </Text>
         </View>
 
+        {/* Informations du numéro */}
         <View style={styles.section}>
           <Text style={styles.sectionText}>
-            Saisissez le code Ã  6 chiffres envoyÃ© par SMS au :
+            Saisissez le code à 6 chiffres envoyé par SMS au :
           </Text>
 
           <View style={styles.phoneDisplay}>
-            <span style={styles.phoneCountry}>+237</span>
-            <span style={styles.phoneNumber}>{phone}</span>
+            <Text style={styles.phoneCountry}>
+              +237
+            </Text>
+
+            <Text style={styles.phoneNumber}>
+              {phone || 'Numéro non renseigné'}
+            </Text>
           </View>
         </View>
 
-        {/* 6 code inputs */}
+        {/* Six champs de saisie du code */}
         <View style={styles.codeGrid}>
-          {code.map((_, i) => (
+          {code.map((digit, i) => (
             <TextInput
               key={i}
-              ref={codeInputs.current[i]}
-              inputMode="numeric"
+              ref={(ref) => {
+                codeInputs.current[i] = ref;
+              }}
+              keyboardType="number-pad"
               maxLength={1}
-              value={code[i]}
-              onChangeText={(text) => {
-                const newCode = [...code];
-                newCode[i] = text;
-                setCode(newCode);
+              value={digit}
+              onChangeText={(value) => {
+                const numericValue = value
+                  .replace(/\D/g, '')
+                  .slice(-1);
 
-                // Move to next input if filled
-                if (text && i < 5) {
+                const newCode = [...code];
+                newCode[i] = numericValue;
+
+                setCode(newCode);
+                setShowError(false);
+
+                if (numericValue && i < 5) {
                   codeInputs.current[i + 1]?.focus();
-                } else if (!text && i > 0) {
+                } else if (!numericValue && i > 0) {
                   codeInputs.current[i - 1]?.focus();
                 }
               }}
-              style={styles.codeInput}
-              keyboardType="phone"
+              style={[
+                styles.codeInput,
+                showError && styles.codeInputError,
+              ]}
+              textAlign="center"
+              selectTextOnFocus
             />
           ))}
         </View>
 
-        {/* Timer display */}
+        {/* Compte à rebours */}
         <View style={styles.timerContainer}>
           <MaterialCommunityIcons
-            name={resendTimer.disabled ? 'timer' : 'timer-outline'}
+            name={resendSeconds > 0 ? 'timer-outline' : 'timer'}
             size={20}
-            color={resendTimer.disabled ? COLORS.lightOnSurfaceVariant : COLORS.lightPrimary}
+            color={
+              resendSeconds > 0
+                ? COLORS.lightOnSurfaceVariant
+                : COLORS.lightPrimary
+            }
           />
+
           <Text style={styles.timerText}>
-            {resendTimer.seconds > 9 ? resendTimer.seconds : '0' + resendTimer.seconds}s
+            {resendSeconds > 0
+              ? `Renvoyer dans ${formatTime(resendSeconds)}`
+              : 'Vous pouvez renvoyer le code'}
           </Text>
-          {resendTimer.disabled ? null : (
-            <TouchableOpacity style={styles.resendBtn} onPress={resendCode}>
-              <Text style={styles.resendText}>Renvoyer</Text>
-            </TouchableOpacity>
-          )}
         </View>
 
-        {/* Error state */}
+        {/* Bouton de renvoi */}
+        {resendSeconds === 0 && (
+          <TouchableOpacity
+            style={styles.resendBtn}
+            onPress={resendCode}
+            disabled={isResending}
+          >
+            <Text style={styles.resendText}>
+              {isResending ? 'Envoi en cours...' : 'Renvoyer le code SMS'}
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Message d'erreur */}
         {showError && (
           <View style={styles.errorBanner}>
             <MaterialCommunityIcons
-              name="error"
+              name="alert-circle"
               size={20}
               color={COLORS.statusDanger}
             />
+
             <Text style={styles.errorText}>
-              Code invalide. Il reste {resendTimer.seconds} essais.
+              Code invalide. Veuillez vérifier les chiffres saisis.
             </Text>
           </View>
         )}
 
-        {/* Continue button */}
+        {/* Validation */}
         <TouchableOpacity
-          style={styles.continueBtn}
+          style={[
+            styles.continueBtn,
+            (code.some((c) => c === '') || isVerifying) &&
+              styles.continueBtnDisabled,
+          ]}
           onPress={verifyCode}
-          disabled={code.some((c) => c === '')}>
-          <MaterialCommunityIcons name="check" size={20} color={COLORS.lightOnPrimary} />
-          <Text style={styles.continueText}>Valider et ouvrir ma boutique</Text>
+          disabled={code.some((c) => c === '') || isVerifying}
+          activeOpacity={0.8}
+        >
+          <MaterialCommunityIcons
+            name="check"
+            size={20}
+            color={COLORS.lightOnPrimary}
+          />
+
+          <Text style={styles.continueText}>
+            {isVerifying
+              ? 'Vérification en cours...'
+              : 'Valider et ouvrir ma boutique'}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -194,99 +337,134 @@ export const SmsVerificationScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
+  keyboardContainer: {
     flex: 1,
-    backgroundColor: COLORS.lightBackground },
+    backgroundColor: COLORS.lightBackground,
+  },
+
+  container: {
+    flexGrow: 1,
+    paddingBottom: 30,
+    backgroundColor: COLORS.lightBackground,
+  },
+
   headerContainer: {
     paddingTop: 40,
     alignItems: 'center',
-    marginBottom: 30 },
+    marginBottom: 30,
+  },
+
   logoWrapper: {
     alignItems: 'center',
-    marginBottom: 8 },
+    marginBottom: 8,
+  },
+
   logo: {
     width: 40,
     height: 40,
-    marginBottom: 8 },
+    marginBottom: 8,
+  },
+
   appName: {
     fontFamily: 'Inter_700Bold',
     fontSize: 24,
     color: COLORS.brandRose,
-    textAlign: 'center' },
+    textAlign: 'center',
+  },
+
   subtitle: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
     marginTop: 4,
-    textAlign: 'center' },
-  header: {
-    padding: 20,
-    borderBottomWidth: 1,
-    borderColor: '#E0E0E0',
-    backgroundColor: '#FFFFFF' },
-  backButton: {
-    padding: 8 },
-  headerText: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 20,
-    color: COLORS.lightOnSurface,
-    marginLeft: 12 },
+    textAlign: 'center',
+  },
+
   section: {
-    padding: 20 },
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+  },
+
   sectionText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
-    marginBottom: 8 },
+    marginBottom: 8,
+  },
+
   phoneDisplay: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 24,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderColor: '#E0E0E0' },
+    borderColor: '#E0E0E0',
+  },
+
   phoneCountry: {
     fontFamily: 'Red Hat Mono',
     fontSize: 16,
     color: COLORS.lightPrimary,
-    marginRight: 4 },
+    marginRight: 4,
+  },
+
   phoneNumber: {
     fontFamily: 'Red Hat Mono',
     fontSize: 16,
-    color: COLORS.lightOnSurfaceVariant },
+    color: COLORS.lightOnSurfaceVariant,
+  },
+
   codeGrid: {
-    padding: 0 20,
-    marginBottom: 24 },
+    flexDirection: 'row',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+
   codeInput: {
-    width: 50,
+    width: 42,
     height: 50,
     borderRadius: 12,
     backgroundColor: 'rgba(255,255,255,0.9)',
-    border: 2,
+    borderWidth: 2,
     borderColor: COLORS.brandRose,
     fontFamily: 'Red Hat Mono',
     fontSize: 24,
-    textAlign: 'center',
     marginHorizontal: 4,
-    color: COLORS.lightOnSurface },
+    color: COLORS.lightOnSurface,
+  },
+
+  codeInputError: {
+    borderColor: COLORS.statusDanger,
+  },
+
   timerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24 },
+    marginBottom: 24,
+    gap: 6,
+  },
+
   timerText: {
     fontFamily: 'Red Hat Mono',
     fontSize: 14,
     color: COLORS.lightOnSurfaceVariant,
-    marginLeft: 6 },
+    marginLeft: 6,
+  },
+
   resendBtn: {
-    color: COLORS.brandRose,
-    fontFamily: 'Inter_500Medium',
-    fontSize: 12 },
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+
   resendText: {
     color: COLORS.brandRose,
     fontFamily: 'Inter_500Medium',
-    fontSize: 12 },
+    fontSize: 12,
+    textDecorationLine: 'underline',
+  },
+
   errorBanner: {
     backgroundColor: '#FFEDED',
     borderRadius: 12,
@@ -295,19 +473,38 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8 },
+    gap: 8,
+  },
+
+  errorText: {
+    flex: 1,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    color: COLORS.statusDanger,
+  },
+
   continueBtn: {
-    width: '100%',
+    width: '90%',
+    alignSelf: 'center',
     backgroundColor: COLORS.brandRose,
     borderRadius: 28,
     padding: 16,
     alignItems: 'center',
-    marginHorizontal: 20,
-    marginBottom: 24 },
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 24,
+  },
+
+  continueBtnDisabled: {
+    opacity: 0.5,
+  },
+
   continueText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: COLORS.lightOnPrimary } });
-
+    color: COLORS.lightOnPrimary,
+  },
+});
 
 export default SmsVerificationScreen;
