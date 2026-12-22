@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet, Image, StatusBar } from 'react-native';
-import { useAuth } from '../../../store/authSlice'; // Simple hook to get auth state
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../../store/store';
 
 export const DashboardScreen: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
 
   return (
     <ScrollView
@@ -34,6 +35,12 @@ export const DashboardScreen: React.FC = () => {
       </View>
     </ScrollView>
   );
+};
+
+const COLORS = {
+  brandRose: '#E8325F',
+  lightOnSurface: '#271719',
+  lightOnSurfaceVariant: '#5B4042',
 };
 
 const styles = StyleSheet.create({
@@ -84,12 +91,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
-
-// Need to import COLORS - let me fix this
-const COLORS = {
-  brandRose: '#E8325F',
-  lightOnSurface: '#271719',
-  lightOnSurfaceVariant: '#5B4042',
-};
 
 export default DashboardScreen;

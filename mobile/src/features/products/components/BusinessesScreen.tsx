@@ -38,6 +38,14 @@ export const BusinessesScreen: React.FC = () => {
   );
 };
 
+const COLORS = {
+  brandRose: '#E8325F',
+  lightOnSurface: '#271719',
+  lightOnSurfaceVariant: '#5B4042',
+  lightPrimary: '#B90041',
+  lightBackground: '#FFF5F7',
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,

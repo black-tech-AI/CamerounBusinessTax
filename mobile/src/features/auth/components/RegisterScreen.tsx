@@ -354,8 +354,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#E8325F',
     position: 'absolute',
-    left: offlineEnabled ? 4 : 24,
-    transition: 'left 0.2s',
+    left: 4,
   },
   nextButton: {
     width: '100%',
