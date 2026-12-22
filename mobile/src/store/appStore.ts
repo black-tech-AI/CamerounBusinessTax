@@ -1,5 +1,2 @@
-export const appStore = {
-  ready: true,
-};
-
+export const appStore = { ready: true };
 export default appStore;

@@ -1,1 +1,1 @@
-export { BusinessesScreen } from '../features/products/components/BusinessesScreen';
+export { default } from '../features/products/components/PublicHomeScreen';

@@ -1,1 +1,1 @@
-export const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000/v1';
+export const apiClient = { baseUrl: process.env.EXPO_PUBLIC_API_URL ?? '' };

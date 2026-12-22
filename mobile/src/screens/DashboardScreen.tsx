@@ -1,1 +1,1 @@
-export { DashboardScreen } from '../features/products/components/DashboardScreen';
+export { default } from '../features/products/components/PublicHomeScreen';

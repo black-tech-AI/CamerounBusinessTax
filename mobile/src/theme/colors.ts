@@ -1,1 +1,30 @@
-export const colors = { primary: '#E8325F', background: '#FFF5F7' };
+export const COLORS = {
+  brandRose: '#E8325F',
+  lightPrimary: '#B90041',
+  lightOnPrimary: '#FFFFFF',
+  lightPrimaryContainer: '#FFD9E2',
+  lightOnPrimaryContainer: '#400012',
+  lightSurfaceBright: '#FFF8F9',
+  lightSurfaceContainerLow: '#FEF0F2',
+  lightSurfaceContainerHigh: '#F9E4E8',
+  lightSurfaceContainerHighest: '#F3D9DE',
+  lightOutline: '#8F6F72',
+  lightOutlineVariant: '#E8CCD0',
+  lightOnSurface: '#271719',
+  lightOnSurfaceVariant: '#5B4042',
+  lightBackground: '#FFF5F7',
+  lightOnBackground: '#271719',
+  lightShadow: '#271719',
+  statusDanger: '#BA1A1A',
+  statusDangerBg: '#FFDAD6',
+  statusSuccess: '#146C2E',
+  statusSuccessBg: '#D7F5DC',
+  statusWarning: '#8A5A00',
+  statusWarningBg: '#FFF1D6',
+  statusNeutral: '#5B4042',
+  statusNeutralBg: '#F3E7E9',
+  lightOnError: '#FFFFFF',
+} as const;
+
+/** Alias kept for older components. */
+export const colors = COLORS;

@@ -1,5 +1,5 @@
-import { Redirect } from 'expo-router';
+import LoadingScreen from '../src/features/auth/components/LoadingScreen';
 
 export default function Index() {
-  return <Redirect href="/(tabs)" />;
+  return <LoadingScreen autoRedirect delayMs={600} />;
 }

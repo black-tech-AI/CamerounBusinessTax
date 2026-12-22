@@ -1,1 +1,1 @@
-export const endpoints = { login: '/auth/login', register: '/auth/register' };
+export const endpoints = { health: '/health' };
