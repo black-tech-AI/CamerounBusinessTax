@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.lightPrimary },
   stepContent: {
-    padding: 0 20 },
+    paddingVertical: 0, paddingHorizontal: 20 },
   stepTitle: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 18,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     height: 50 },
   codeGrid: {
-    padding: 0 20,
+    paddingVertical: 0, paddingHorizontal: 20,
     marginBottom: 24 },
   criteriaList: {
     marginTop: 20 },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant },
   progressBar: {
-    padding: 0 20,
+    paddingVertical: 0, paddingHorizontal: 20,
     marginTop: 30 },
   progressSegment: {
     width: 12,

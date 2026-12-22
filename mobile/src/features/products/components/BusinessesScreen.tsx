@@ -30,7 +30,7 @@ export const BusinessesScreen: React.FC = () => {
 
         {/* List of businesses would go here */}
         <View style={styles.emptyState}>
-          <Text style={styles.emptyText>Aucune entreprise pour le moment</Text>
+          <Text style={styles.emptyText}>Aucune entreprise pour le moment</Text>
           <Text style={styles.emptySub}>Créez votre première entreprise ci-dessus</Text>
         </View>
       </View>
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   emptyState: {
-    padding: 40 20,
+    paddingVertical: 40, paddingHorizontal: 20,
     alignItems: 'center',
   },
   emptyText: {

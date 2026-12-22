@@ -162,7 +162,7 @@ export const LoginScreen: React.FC = () => {
         </View>
 
         <View style={styles.forgotPassword}>
-          <Text style={styles.forgotText} onPress={() => navigation('ForgotPassword)}>
+          <Text style={styles.forgotText} onPress={() => router.push('/(auth)/forgot-password')}>
             Mot de passe oubliÃ© ?
           </Text>
         </View>
@@ -173,14 +173,14 @@ export const LoginScreen: React.FC = () => {
           ) : (
             <Text style={styles.buttonText}>Se connecter</Text>
           )}
-          <MaterialCommunityIcons name="login" size={20} className={styles.icon} />
+          <MaterialCommunityIcons name="login" size={20} style={styles.icon} />
         </TouchableOpacity>
 
         <View style={styles.divider}>
           <Text style={styles.dividerText}>OU</Text>
         </View>
 
-        <TouchableOpacity style={styles.signupButton} onPress={() => navigation('RegisterScreen')}>
+        <TouchableOpacity style={styles.signupButton} onPress={() => router.push('/registerscreen')}>
           <Text style={styles.signupText}>CrÃ©er un compte</Text>
           <MaterialCommunityIcons name="account-plus" size={20} color={COLORS.brandRose} />
         </TouchableOpacity>
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
     color: COLORS.lightOnSurfaceVariant,
-    padding: 0 8,
+    paddingVertical: 0, paddingHorizontal: 8,
   },
   signupButton: {
     width: '100%',

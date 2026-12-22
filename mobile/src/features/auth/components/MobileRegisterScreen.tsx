@@ -258,7 +258,7 @@ const Step1Identity = () => {
       borderWidth: 1,
       borderColor: 'rgba(255,255,255,0.3)' },
     stepContent: {
-      padding: 0 20 },
+      paddingVertical: 0, paddingHorizontal: 20 },
     sectionTitle: {
       fontFamily: 'Inter_600SemiBold',
       fontSize: 16,

@@ -40,11 +40,11 @@ export const OnboardingScreen: React.FC = () => {
       icon: 'description',
       title: 'PrÃ©parez votre DSF en toute sÃ©rÃ©nitÃ©',
       description:
-        'VÃ©rifiez les alertes de cohÃ©rence et gÃ©nÃ©rez votre document prÃ©paratoire DSF (non transmis Ã  l'administration).' },
+        'VÃ©rifiez les alertes de cohÃ©rence et gÃ©nÃ©rez votre document prÃ©paratoire DSF (non transmis Ã  l\'administration).' },
   ];
 
   const handleStart = () => {
-    navigation.replace('Register');
+    router.replace('/(auth)/register');
   };
 
   return (
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     textAlign: 'center' },
   slide: {
     marginBottom: 30,
-    padding: 40 20 },
+    paddingVertical: 40, paddingHorizontal: 20 },
   iconContainer: {
     width: 80,
     height: 80,

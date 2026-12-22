@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     height: 50 },
   codeGrid: {
-    padding: 0 20,
+    paddingVertical: 0, paddingHorizontal: 20,
     marginBottom: 24 },
   codeInput: {
     width: 50,

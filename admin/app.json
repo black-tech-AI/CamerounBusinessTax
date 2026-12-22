@@ -1,4 +1,4 @@
-﻿{
+{
   "expo": {
     "name": "Admin",
     "slug": "admin",
@@ -6,11 +6,18 @@
     "orientation": "portrait",
     "scheme": "admin",
     "userInterfaceStyle": "light",
-    "assetBundlePatterns": ["**/*"],
-    "ios": { "supportsTablet": true },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {},
-    "web": { "bundler": "metro" },
-    "plugins": ["expo-router", "react-native-reanimated"]
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router"
+    ]
   }
 }
-
