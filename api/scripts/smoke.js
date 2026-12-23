@@ -226,6 +226,59 @@ async function main() {
     brief(changes),
   );
 
+  console.log("6b. Paiement Mobile Money (Campay, environnement de demonstration)");
+  const payConfig = await call("GET", "/v1/payments/config");
+  check(payConfig.status === 200, "configuration des paiements", brief(payConfig));
+  if (payConfig.body?.enabled) {
+    check(payConfig.body.demo === true, "environnement de demonstration (faux argent)");
+    const credit = await call("POST", `${y}/operations`, {
+      operationId: "smoke-credit-01",
+      operation: {
+        type: "SALE",
+        date: `${year}-05-02`,
+        paymentMethod: "CASH",
+        product: "Vente a credit",
+        quantity: 1,
+        unitPrice: 100,
+        amountReceived: 0,
+      },
+    });
+    check(credit.status === 201, "vente a credit (100 FCFA, rien encaisse)", brief(credit));
+    const payer = process.env.CAMPAY_TEST_PAYER || "677777777"; // numero de test MTN : pending puis reussi
+    const asked = await call("POST", `${b}/operations/smoke-credit-01/payment-request`, {
+      requestId: "smoke-pay-0001",
+      payerPhone: payer,
+    });
+    check(asked.status === 201 && asked.body.paymentRequest.status === "PENDING", "demande de paiement envoyee", brief(asked));
+    const replay = await call("POST", `${b}/operations/smoke-credit-01/payment-request`, {
+      requestId: "smoke-pay-0001",
+      payerPhone: payer,
+    });
+    check(
+      replay.status === 201 && replay.body.paymentRequest.providerReference === asked.body.paymentRequest?.providerReference,
+      "meme requestId : pas de second paiement demande",
+      brief(replay),
+    );
+    let last = null;
+    for (let i = 0; i < 30; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      last = await call("GET", `${b}/operations/smoke-credit-01/payment-request`);
+      if (last.body?.paymentRequest && last.body.paymentRequest.status !== "PENDING") break;
+    }
+    check(last?.body?.paymentRequest?.status === "SUCCESSFUL", "paiement confirme par Campay",
+      last?.body?.paymentRequest ? `statut ${last.body.paymentRequest.status}, raison ${last.body.paymentRequest.reason}` : "aucune reponse",
+    );
+    check(
+      last?.body?.operation?.amountReceived === 100 && last.body.operation.onlinePaid === 100,
+      "la vente est creditee une seule fois",
+      JSON.stringify(last?.body?.operation),
+    );
+    const noKey = await fetch(`${BASE}/v1/payments/campay/callback?k=mauvais`, { method: "POST" });
+    check(noKey.status === 404, "le rappel sans le bon secret est refuse");
+  } else {
+    console.log("  --    paiements desactives (PAYMENTS_ENABLED=false) : etape ignoree");
+  }
+
   console.log("7. Recuperation de mot de passe");
   const newPassword = "Smoke-Nouveau-2y";
   const reset = await call("POST", "/v1/auth/reset-password", {

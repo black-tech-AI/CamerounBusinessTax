@@ -176,3 +176,19 @@ npm run smoke
 ```
 
 Le script crée un compte de test temporaire, puis vérifie : inscription, connexion, entreprise, catégories, opérations (sans doublon), justificatifs (envoi vers Supabase Storage), tableau de bord, contrôles, DSF, exports PDF et Excel (téléchargement réel), synchronisation, récupération du mot de passe, déconnexion et suppression du compte. Chaque étape affiche `OK` ou `ECHEC`. Pour viser une API déployée : `set API_URL=https://votre-service.onrender.com` avant `npm run smoke`.
+
+## Intégration React Native
+
+- **Guide pratique** (client prêt à copier, parcours écran par écran, travail hors ligne) : [`docs/GUIDE_FRONTEND.md`](docs/GUIDE_FRONTEND.md).
+- **Contrat exact** de chaque route (types, champs, erreurs) : [`docs/API.md`](docs/API.md).
+- Adresse de production : `https://camerounbusinesstax.onrender.com`.
+
+
+## Portail d'administration (API web)
+L'API expose `/v1/admin` pour le portail web (connexion mot de passe + code TOTP, rôles, journal d'audit). Contrat complet et mise en route : `docs/API_ADMIN.md`. Nouvelles variables : `ADMIN_ENCRYPTION_KEY` (obligatoire pour activer le portail ; `npm run admin:key`) et `ADMIN_ALLOWED_ORIGINS` (origines du portail autorisées par CORS). Scripts : `npm run bootstrap:admin`, `npm run smoke:admin`. Migration : `0005_admin.sql`. Consultation en lecture seule (comptes, entreprises, exercices, opérations, DSF, alertes, vue d'ensemble, recherche, paiements) : section « Consultation » de `docs/API_ADMIN.md` ; tests d'intégration SQL : `set TEST_DATABASE_URL=...` puis `npm run test:integration` (base jetable uniquement).
+
+
+## Paiement Mobile Money (Campay, démonstration)
+Sur une vente, le serveur peut demander un paiement MTN ou Orange via Campay **en environnement de démonstration (faux argent, gratuit)**. Décision D53, contrat `docs/API.md` section 14, parcours `docs/GUIDE_FRONTEND.md` section 4.8bis, feuille de route `docs/FEUILLE_DE_ROUTE_CAMPAY.md`. Désactivé par défaut (`PAYMENTS_ENABLED=false`).
+
+Variables : `PAYMENTS_ENABLED`, `CAMPAY_BASE_URL` (`https://demo.campay.net`), `CAMPAY_USERNAME`, `CAMPAY_PASSWORD`, `CAMPAY_WEBHOOK_KEY` (facultative), `CAMPAY_CALLBACK_SECRET` (16 caractères minimum). Migration `0006_payment_requests.sql`. Vérifications (CMD, dossier `api`) : `npm run campay:check` (compte Campay), puis `npm run smoke` (section 6b, à relancer API démarrée avec les paiements activés).

@@ -54,6 +54,10 @@ export interface Sale extends OperationBase {
   readonly unitPrice: number;
   /** Amount actually collected, when it differs from the total (null = collected in full). */
   readonly amountReceived: number | null;
+  /** Part of the sale collected through the mobile-money provider (DECISIONS D53). Absent = 0. */
+  readonly onlinePaid?: number;
+  /** Provider transaction reference of the last online payment collected for this sale. */
+  readonly paymentReference?: string | null;
 }
 
 export interface Purchase extends OperationBase {
@@ -250,7 +254,7 @@ export function updateOperation(existing: Operation, ctx: OperationContext, inpu
 
   const common = validateCommon(input, ctx, existing.categoryCode);
   const specifics = buildSpecifics(input);
-  return assemble(
+  const updated = assemble(
     {
       id: existing.id,
       businessId: existing.businessId,
@@ -268,6 +272,48 @@ export function updateOperation(existing: Operation, ctx: OperationContext, inpu
     specifics,
     input.type === "SALE" ? ctx.customerId : null,
   );
+  return existing.type === "SALE" && updated.type === "SALE" ? keepOnlinePayments(existing, updated) : updated;
+}
+
+/**
+ * Money collected through the provider is a fact the phone may not know yet (it could be editing the
+ * sale offline): an edit cannot erase it, and its reference is kept.
+ */
+function keepOnlinePayments(existing: Sale, updated: Sale): Sale {
+  const onlinePaid = existing.onlinePaid ?? 0;
+  if (onlinePaid === 0) return updated;
+  if ((updated.amountReceived ?? updated.amount) < onlinePaid) {
+    throw preconditionError(
+      "AMOUNT_BELOW_ONLINE_PAYMENTS",
+      "Un paiement Mobile Money de cette vente a déjà été encaissé : le montant encaissé ne peut pas être inférieur",
+      { onlinePaid },
+    );
+  }
+  return { ...updated, onlinePaid, paymentReference: existing.paymentReference ?? null };
+}
+
+/** What can still be collected from the customer. A sale with no recorded gap counts as paid in full. */
+export const amountToCollect = (sale: Sale): number =>
+  sale.amountReceived === null ? 0 : sale.amount - sale.amountReceived;
+
+/**
+ * Records money collected by the provider on a sale. Capped at the sale total, so a payment that
+ * arrives after the sale was edited can never push the received amount above it.
+ */
+export function applyOnlinePayment(
+  sale: Sale,
+  payment: { amount: number; method: PaymentMethod; reference: string | null; now: number },
+): Sale {
+  const received = Math.min(sale.amount, (sale.amountReceived ?? 0) + payment.amount);
+  return {
+    ...sale,
+    amountReceived: received,
+    onlinePaid: (sale.onlinePaid ?? 0) + payment.amount,
+    paymentReference: payment.reference,
+    paymentMethod: payment.method,
+    version: sale.version + 1,
+    modifiedAt: payment.now,
+  };
 }
 
 /** Cancelling is idempotent. A cancelled operation stays on record but leaves every total. */

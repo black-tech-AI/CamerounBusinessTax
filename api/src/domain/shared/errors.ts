@@ -4,7 +4,7 @@
  * `message` is a French, user-facing sentence.
  */
 export type DomainErrorKind =
-  "validation" | "not_found" | "conflict" | "forbidden" | "unauthenticated" | "locked" | "precondition";
+  "validation" | "not_found" | "conflict" | "forbidden" | "unauthenticated" | "locked" | "precondition" | "unavailable";
 
 export class DomainError extends Error {
   constructor(
@@ -40,3 +40,7 @@ export const lockedError = (code: string, message: string, details: Details = {}
 
 export const preconditionError = (code: string, message: string, details: Details = {}) =>
   new DomainError("precondition", code, message, details);
+
+/** An outside service this operation depends on does not answer (mapped to 502). */
+export const unavailableError = (code: string, message: string, details: Details = {}) =>
+  new DomainError("unavailable", code, message, details);

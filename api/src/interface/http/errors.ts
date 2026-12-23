@@ -10,6 +10,7 @@ const STATUS: Record<DomainErrorKind, number> = {
   conflict: 409,
   precondition: 422,
   locked: 429,
+  unavailable: 502,
 };
 
 /**

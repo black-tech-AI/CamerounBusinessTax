@@ -6,7 +6,11 @@ import { loadConfig } from "./config";
 
 const config = loadConfig(process.env);
 const { ports, close } = buildProductionPorts(config);
-const app = createApp({ container: buildContainer(ports), tokens: ports.tokens });
+const app = createApp({
+  container: buildContainer(ports),
+  tokens: ports.tokens,
+  adminAllowedOrigins: config.ADMIN_ALLOWED_ORIGINS,
+});
 
 const server = app.listen(config.PORT, () => {
   console.log(`API listening on port ${config.PORT}`);

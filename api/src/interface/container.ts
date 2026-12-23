@@ -1,3 +1,12 @@
+import {
+  AdminIdentity,
+  AdminRepository,
+  AdminSessionRepository,
+  AuditLog,
+  SecretBox,
+  SessionTokens,
+  TotpService,
+} from "../application/ports/admin";
 import { CredentialRepository, IdentityProvider, TokenVerifier, UserRepository } from "../application/ports/auth";
 import { BusinessRepository, FiscalYearRepository } from "../application/ports/business";
 import {
@@ -10,7 +19,34 @@ import {
   OperationRepository,
   ReceiptStorage,
 } from "../application/ports/operations";
+import { PaymentProvider, PaymentRequestRepository, PaymentsSettings } from "../application/ports/payments";
+import { GetPaymentStatus, HandlePaymentCallback, RequestPayment } from "../application/use-cases/payments/payments";
 import { Clock, IdGenerator, PasswordHasher, RecoveryCodeGenerator } from "../application/ports/system";
+import {
+  AdminChangePassword,
+  AdminEnrolTotp,
+  AdminLogin,
+  AdminLogout,
+  AdminVerifyTotp,
+  AuthenticateAdmin,
+} from "../application/use-cases/admin/auth";
+import { ListAuditLog } from "../application/use-cases/admin/audit";
+import {
+  AdminGetOverview,
+  AdminSearchPlatform,
+  AdminListUsers,
+  AdminGetUser,
+  AdminListBusinesses,
+  AdminGetBusiness,
+  AdminListFiscalYears,
+  AdminListDsfTracking,
+  AdminListOperations,
+  AdminGetOperationDetail,
+  AdminListAlerts,
+  AdminListPayments,
+  AdminListAdmins,
+} from "../application/use-cases/admin/directory";
+import { AdminDirectory } from "../application/ports/admin-directory";
 import { DeleteAccount } from "../application/use-cases/auth/delete-account";
 import { Login } from "../application/use-cases/auth/login";
 import { Logout } from "../application/use-cases/auth/logout";
@@ -37,6 +73,28 @@ import { AddReceipt, RemoveReceipt, RequestReceiptUpload } from "../application/
 import { PullChanges, SyncOperations } from "../application/use-cases/sync/sync";
 import { CancelOperation, UpdateOperation } from "../application/use-cases/operations/update-operation";
 
+/** Back-office adapters. Absent when `ADMIN_ENCRYPTION_KEY` is not configured: the portal is then disabled. */
+export interface AdminPorts {
+  admins: AdminRepository;
+  sessions: AdminSessionRepository;
+  audit: AuditLog;
+  identity: AdminIdentity;
+  totp: TotpService;
+  box: SecretBox;
+  tokens: SessionTokens;
+  /** Read-only views for the consultation screens (DECISIONS D54). */
+  directory: AdminDirectory;
+}
+
+/** Payment adapters. Absent when `PAYMENTS_ENABLED` is not "true": the payment routes then answer 404. */
+export interface PaymentPorts {
+  provider: PaymentProvider;
+  requests: PaymentRequestRepository;
+  settings: PaymentsSettings;
+  /** Secret expected in the callback URL (`?k=`). */
+  callbackSecret: string;
+}
+
 /** Everything the use cases need from the outside world. Production and tests plug in their own. */
 export interface Ports {
   identity: IdentityProvider;
@@ -57,6 +115,8 @@ export interface Ports {
   recoveryCodes: RecoveryCodeGenerator;
   clock: Clock;
   ids: IdGenerator;
+  admin?: AdminPorts;
+  payments?: PaymentPorts;
 }
 
 /** Composition: wires every use case to the ports. */
@@ -70,7 +130,24 @@ export function buildContainer(ports: Ports) {
   const updateOperation = new UpdateOperation(operationDeps);
   const cancelOperation = new CancelOperation(operationDeps);
 
+  const admin = ports.admin ? buildAdminContainer(ports.admin, clock, { fiscalYears, operations, categories }) : null;
+
+  const payments = ports.payments
+    ? (() => {
+        const deps = { businesses, fiscalYears, operations, clock, ...ports.payments };
+        return {
+          settings: ports.payments.settings,
+          callbackSecret: ports.payments.callbackSecret,
+          request: new RequestPayment(deps),
+          status: new GetPaymentStatus(deps),
+          callback: new HandlePaymentCallback(deps),
+        };
+      })()
+    : null;
+
   return {
+    admin,
+    payments,
     register: new Register({ identity, credentials, users, hasher, recoveryCodes, clock }),
     login: new Login({ identity, credentials, users, clock }),
     refreshSession: new RefreshSession({ identity }),
@@ -109,3 +186,38 @@ export function buildContainer(ports: Ports) {
 }
 
 export type Container = ReturnType<typeof buildContainer>;
+
+function buildAdminContainer(
+  ports: AdminPorts,
+  clock: Clock,
+  shared: { fiscalYears: FiscalYearRepository; operations: OperationRepository; categories: CategoryRepository },
+) {
+  const { admins, sessions, audit, identity, totp, box, tokens, directory } = ports;
+  const reading = { directory, clock };
+  const base = { admins, sessions, audit, tokens, clock };
+  return {
+    login: new AdminLogin({ ...base, identity }),
+    enrolTotp: new AdminEnrolTotp({ ...base, totp, box }),
+    verifyTotp: new AdminVerifyTotp({ ...base, totp, box }),
+    authenticate: new AuthenticateAdmin(base),
+    logout: new AdminLogout(base),
+    changePassword: new AdminChangePassword({ ...base, identity }),
+    listAuditLog: new ListAuditLog({ audit }),
+    getOverview: new AdminGetOverview(reading),
+    searchPlatform: new AdminSearchPlatform(reading),
+    listUsers: new AdminListUsers(reading),
+    getUser: new AdminGetUser(reading),
+    listBusinesses: new AdminListBusinesses(reading),
+    getBusiness: new AdminGetBusiness({ ...reading, ...shared }),
+    listFiscalYears: new AdminListFiscalYears(reading),
+    listDsfTracking: new AdminListDsfTracking(reading),
+    listOperations: new AdminListOperations(reading),
+    getOperationDetail: new AdminGetOperationDetail({ ...reading, operations: shared.operations }),
+    listAlerts: new AdminListAlerts(reading),
+    listPayments: new AdminListPayments(reading),
+    listAdmins: new AdminListAdmins(reading),
+    audit,
+  };
+}
+
+export type AdminContainer = NonNullable<Container["admin"]>;

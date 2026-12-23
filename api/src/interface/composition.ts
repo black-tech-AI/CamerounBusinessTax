@@ -1,3 +1,14 @@
+import {
+  PostgresAdminRepository,
+  PostgresAdminSessionRepository,
+  PostgresAuditLog,
+} from "../infrastructure/postgres/admin-repositories";
+import { AesSecretBox, RandomSessionTokens } from "../infrastructure/security/secret-box";
+import { Rfc6238Totp } from "../infrastructure/security/totp";
+import { PostgresAdminDirectory } from "../infrastructure/postgres/admin-directory";
+import { SupabaseAdminIdentity } from "../infrastructure/supabase/supabase-admin-identity";
+import { CampayPaymentProvider } from "../infrastructure/campay/campay-payment-provider";
+import { PostgresPaymentRequestRepository } from "../infrastructure/postgres/payment-repositories";
 import { PostgresCredentialRepository, PostgresUserRepository } from "../infrastructure/postgres/auth-repositories";
 import {
   PostgresAlertRepository,
@@ -47,6 +58,36 @@ export function buildProductionPorts(config: Config): { ports: Ports; close: () 
       recoveryCodes: new CryptoRecoveryCodeGenerator(),
       clock: new SystemClock(),
       ids: new UuidGenerator(),
+      admin: config.ADMIN_ENCRYPTION_KEY
+        ? {
+            admins: new PostgresAdminRepository(pool),
+            sessions: new PostgresAdminSessionRepository(pool),
+            audit: new PostgresAuditLog(pool),
+            identity: new SupabaseAdminIdentity(admin, publicClient, pool),
+            totp: new Rfc6238Totp(),
+            box: new AesSecretBox(config.ADMIN_ENCRYPTION_KEY),
+            tokens: new RandomSessionTokens(),
+            directory: new PostgresAdminDirectory(pool),
+          }
+        : undefined,
+      payments:
+        config.PAYMENTS_ENABLED && config.CAMPAY_USERNAME && config.CAMPAY_PASSWORD && config.CAMPAY_CALLBACK_SECRET
+          ? {
+              provider: new CampayPaymentProvider({
+                baseUrl: config.CAMPAY_BASE_URL,
+                username: config.CAMPAY_USERNAME,
+                password: config.CAMPAY_PASSWORD,
+                webhookKey: config.CAMPAY_WEBHOOK_KEY,
+              }),
+              requests: new PostgresPaymentRequestRepository(pool),
+              settings: {
+                provider: "CAMPAY",
+                demo: new URL(config.CAMPAY_BASE_URL).hostname.startsWith("demo."),
+                currency: "XAF",
+              },
+              callbackSecret: config.CAMPAY_CALLBACK_SECRET,
+            }
+          : undefined,
     },
   };
 }

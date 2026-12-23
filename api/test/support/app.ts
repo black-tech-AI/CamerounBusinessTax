@@ -2,6 +2,8 @@ import { Express } from "express";
 import { DsfDocuments } from "../../src/infrastructure/documents/dsf-document-generator";
 import { Ports, buildContainer } from "../../src/interface/container";
 import { createApp } from "../../src/interface/http/app";
+import { createAdminPorts } from "./admin";
+import { createPaymentPorts } from "./payments";
 import {
   FakeClock,
   InMemoryAlerts,
@@ -21,7 +23,16 @@ import {
 } from "./in-memory";
 
 /** Real use cases and real Express app, wired to in-memory ports (tests only). */
-export function createTestApp(overrides: Partial<Ports> = {}): { app: Express; ports: Ports; errors: unknown[] } {
+export function createTestApp(overrides: Partial<Ports> = {}): {
+  app: Express;
+  ports: Ports;
+  errors: unknown[];
+  adminParts: ReturnType<typeof createAdminPorts>;
+  paymentParts: ReturnType<typeof createPaymentPorts>;
+} {
+  const adminParts = createAdminPorts();
+  const operations = new InMemoryOperations();
+  const paymentParts = createPaymentPorts(operations);
   const identity = new InMemoryIdentityProvider();
   let counter = 0;
   const ports: Ports = {
@@ -31,7 +42,7 @@ export function createTestApp(overrides: Partial<Ports> = {}): { app: Express; p
     users: new InMemoryUsers(),
     businesses: new InMemoryBusinesses(),
     fiscalYears: new InMemoryFiscalYears(),
-    operations: new InMemoryOperations(),
+    operations,
     categories: new InMemoryCategories(),
     customers: new InMemoryCustomers(),
     alerts: new InMemoryAlerts(),
@@ -43,6 +54,8 @@ export function createTestApp(overrides: Partial<Ports> = {}): { app: Express; p
     recoveryCodes: new SequentialRecoveryCodes(),
     clock: new FakeClock(),
     ids: { next: () => `generated-id-${(counter += 1)}` },
+    admin: adminParts.ports,
+    payments: paymentParts.ports,
     ...overrides,
   };
   const errors: unknown[] = [];
@@ -52,5 +65,5 @@ export function createTestApp(overrides: Partial<Ports> = {}): { app: Express; p
     log: (_message, error) => errors.push(error),
     limitPublicRoutes: false,
   });
-  return { app, ports, errors };
+  return { app, ports, errors, adminParts, paymentParts };
 }

@@ -11,7 +11,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "start": "node lib/interface/server.js",
+    "start": "node lib/server.js",
     "dev": "tsx watch src/interface/server.ts",
     "test": "jest --selectProjects unit",
     "test:coverage": "jest --selectProjects unit --coverage",
@@ -20,7 +20,11 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "check:supabase": "node scripts/check-supabase.js",
-    "smoke": "node scripts/smoke.js"
+    "smoke": "node scripts/smoke.js",
+    "smoke:admin": "node scripts/smoke-admin.js",
+    "bootstrap:admin": "node scripts/bootstrap-admin.js",
+    "campay:check": "node scripts/check-campay.js",
+    "admin:key": "node scripts/gen-admin-key.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

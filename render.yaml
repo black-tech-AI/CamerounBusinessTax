@@ -1,4 +1,5 @@
-# Deploiement sur Render (offre gratuite). NON VERIFIE tant que le service n'est pas deploye.
+# Deploiement sur Render (offre gratuite). Verifie le 14/12/2026 : service camerounbusinesstax, npm run smoke OK sur l'URL publique.
+# Le service reel a ete cree depuis le tableau de bord Render ; ce fichier documente les memes reglages.
 services:
   - type: web
     name: cameroun-business-tax-api
@@ -20,4 +21,20 @@ services:
       - key: SUPABASE_ANON_KEY
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_ENCRYPTION_KEY # npm run admin:key ; absent = portail admin desactive (503)
+        sync: false
+      - key: ADMIN_ALLOWED_ORIGINS # origines du portail web, separees par des virgules
+        sync: false
+      - key: PAYMENTS_ENABLED # "true" pour activer la demo Campay
+        value: "false"
+      - key: CAMPAY_BASE_URL
+        value: https://demo.campay.net
+      - key: CAMPAY_USERNAME
+        sync: false
+      - key: CAMPAY_PASSWORD
+        sync: false
+      - key: CAMPAY_WEBHOOK_KEY
+        sync: false
+      - key: CAMPAY_CALLBACK_SECRET
         sync: false

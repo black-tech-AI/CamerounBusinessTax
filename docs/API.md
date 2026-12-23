@@ -2,10 +2,13 @@
 
 Toute modification de ce contrat doit être consignée ici et dans `DECISIONS.md` (D35).
 
+> **Pour commencer** : lisez d'abord [`GUIDE_FRONTEND.md`](GUIDE_FRONTEND.md) (parcours écran par écran, client prêt à copier, travail hors ligne). Ce fichier-ci est la **référence exacte** de chaque route : types, champs, erreurs.
+> **Adresse de production** : `https://camerounbusinesstax.onrender.com`.
+
 ## 1. Conventions générales
 
 - **Protocole** : HTTPS, JSON (`Content-Type: application/json`). Aucun SDK Firebase ni Supabase n'est nécessaire dans l'application : elle appelle seulement cette API avec `fetch`.
-- **Adresse de base** : `https://<votre-service>.onrender.com` (ou l'hébergeur choisi). Tous les chemins ci-dessous commencent par `/v1`, sauf `GET /health`.
+- **Adresse de base** : `https://camerounbusinesstax.onrender.com`. Tous les chemins ci-dessous commencent par `/v1`, sauf `GET /health`.
 - **Données** : montants en **FCFA entiers** ; dates calendaires `"AAAA-MM-JJ"` ; horodatages en **millisecondes** (UTC).
 - **Authentification** : « Public » = aucune connexion ; « Connecté » = en-tête `Authorization: Bearer <accessToken>` obtenu par `register`, `login` ou `refresh`. Sans jeton valide : `401 AUTH_REQUIRED`.
 - **Isolation** : l'identifiant du compte vient **uniquement du jeton** vérifié par le serveur. Un champ `ownerId` ou `userId` envoyé dans un corps est ignoré. Les identifiants de l'URL l'emportent sur ceux du corps.
@@ -13,7 +16,7 @@ Toute modification de ce contrat doit être consignée ici et dans `DECISIONS.md
 - **Service gratuit** : l'hébergeur peut mettre le service en veille ; la première requête peut prendre environ une minute. Prévoir un délai d'attente de 90 s et un écran d'attente. `GET /health` réveille le service.
 
 ```ts
-const API = "https://<votre-service>.onrender.com";
+const API = "https://camerounbusinesstax.onrender.com";
 
 async function api<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
   const response = await fetch(`${API}${path}`, {
@@ -349,3 +352,54 @@ Erreur : `INVALID_CURSOR` (400).
 
 ### Conflits : règle appliquée
 Le dernier changement reçu par le serveur gagne, sauf pour une opération annulée (elle reste annulée : `OPERATION_CANCELLED` + copie du serveur). Les catégories et entreprises ne passent pas par `sync` : utilisez leurs routes habituelles.
+
+## 14. Paiement Mobile Money avec Campay (UC16) : DÉMONSTRATION, faux argent
+
+Décision D53 ; feuille de route `docs/FEUILLE_DE_ROUTE_CAMPAY.md`. **Environnement `demo.campay.net` uniquement : aucun argent réel.** Les routes répondent `404 PAYMENTS_DISABLED` tant que le serveur n'a pas `PAYMENTS_ENABLED=true`.
+
+**Principe** : sur une vente, le commerçant saisit le numéro du client. Le client reçoit une demande sur son téléphone et confirme avec son code secret. L'application interroge ensuite le statut jusqu'au résultat. En cas de succès, **le serveur crédite lui-même la vente** (`amountReceived`, `onlinePaid`, `paymentMethod`, `paymentReference`) et la vente remonte par `/changes`.
+
+**Règle importante** : une vente enregistrée **sans** `amountReceived` est considérée comme encaissée en totalité ; il n'y a donc rien à demander (`NOTHING_TO_COLLECT`). Pour demander un paiement, enregistrez la vente avec `amountReceived: 0` (vente à crédit) ou un montant partiel : le montant demandé est toujours `amount − amountReceived`.
+
+### 14.1 Configuration : `GET /v1/payments/config`
+Réponse : `{ enabled: boolean }` ou, si activé : `{ enabled: true, provider: "CAMPAY", demo: boolean, currency: "XAF" }`. À lire au démarrage de l'écran de vente ; afficher un bandeau « DÉMO – faux argent » quand `demo` est vrai.
+
+### 14.2 Demander le paiement : `POST /v1/businesses/{businessId}/operations/{operationId}/payment-request`
+Corps : `{ requestId: string, payerPhone: string }` — `requestId` : 8 à 64 caractères `A-Z a-z 0-9 _ -` (un UUID) choisi par l'application ; le rejouer renvoie la même demande sans envoyer un second message. `payerPhone` : numéro camerounais (`677777777`, `+237677777777`…).
+Réponse `201` : `{ paymentRequest: PaymentRequest, operation: Operation }`.
+
+```ts
+interface PaymentRequest {
+  id: string; operationId: string; payerPhone: string; // "+237…"
+  amount: number; currency: "XAF";
+  operator: "MTN" | "ORANGE" | null;
+  status: "PENDING" | "SUCCESSFUL" | "FAILED";
+  reason: string | null;            // raison de l'échec ou « SALE_NOT_ACTIVE » / « AMOUNT_MISMATCH »
+  providerReference: string | null; createdAt: number; modifiedAt: number;
+}
+```
+
+| Code | HTTP | Cas |
+|---|---|---|
+| `PAYMENTS_DISABLED` | 404 | paiements non activés sur le serveur |
+| `OPERATION_NOT_FOUND` | 404 | vente inconnue (ou d'un autre compte) |
+| `OPERATION_NOT_PAYABLE` | 422 | ce n'est pas une vente, ou elle est annulée |
+| `NOTHING_TO_COLLECT` | 422 | vente déjà encaissée en totalité |
+| `FISCAL_YEAR_CLOSED` | 422 | exercice clôturé |
+| `PAYMENT_ALREADY_PENDING` | 409 | une demande est déjà en attente (`requestId` de celle-ci dans la réponse) : l'interroger |
+| `INVALID_PHONE` / `INVALID_PAYER_PHONE` | 400 | numéro incorrect (par le serveur / refusé par Campay) |
+| `UNSUPPORTED_OPERATOR` | 400 | autre opérateur que MTN ou Orange |
+| `INVALID_ID` | 400 | `requestId` incorrect ou déjà utilisé pour une autre vente |
+| `PAYMENT_PROVIDER_UNAVAILABLE` | 502 | Campay ne répond pas : réessayer plus tard avec un nouveau `requestId` |
+
+### 14.3 Suivre le paiement : `GET /v1/businesses/{businessId}/operations/{operationId}/payment-request`
+Réponse : `{ paymentRequest: PaymentRequest | null, operation: Operation }`. Tant que le statut est `PENDING`, **le serveur relit la transaction chez Campay** à chaque appel. Interrogez toutes les 3 secondes pendant 90 secondes au plus, puis affichez « toujours en attente, vérifiez plus tard » (la demande reste `PENDING` ; rouvrir l'écran la relit). Un échec (`FAILED`) ne modifie pas la vente ; une nouvelle demande est alors possible.
+
+### 14.4 Rappel de Campay (pas pour l'application) : `POST|GET /v1/payments/campay/callback?k=<secret>`
+Appelé par Campay, jamais par l'application. Le contenu n'est jamais cru : le serveur relit la transaction chez Campay. Réponse toujours vide (200), ou 404 si le secret est faux. Il accélère la prise en compte du paiement ; **la source de vérité reste la lecture à la demande**, car Campay n'envoie pas de nouveau rappel et Render peut dormir.
+
+### 14.5 Champs ajoutés aux ventes
+`onlinePaid?: number` (part encaissée en ligne) et `paymentReference?: string | null` (référence de l'opérateur). Une modification de la vente ne peut pas faire descendre le montant encaissé sous `onlinePaid` : erreur `422 AMOUNT_BELOW_ONLINE_PAYMENTS`.
+
+### 14.6 Numéros de test Campay (démo)
+MTN `677777777` (en attente puis **réussi**), `677777770` (en attente puis échec) ; Orange `699999999` (réussi), `699999990` (échec).
