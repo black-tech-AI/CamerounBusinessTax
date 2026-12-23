@@ -14,6 +14,12 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "862afdc5-1274-4766-b721-f31f00ca9461"
+      }
+    },
+    "owner": "black-stars"
   }
 }
