@@ -10,7 +10,9 @@ import {
   FakeHasher,
   InMemoryBusinesses,
   InMemoryCategories,
+  InMemoryAccountControl,
   InMemoryCredentials,
+  InMemoryLoginHistory,
   InMemoryCustomers,
   InMemoryDsf,
   InMemoryExportStorage,
@@ -34,11 +36,14 @@ export function createTestApp(overrides: Partial<Ports> = {}): {
   const operations = new InMemoryOperations();
   const paymentParts = createPaymentPorts(operations);
   const identity = new InMemoryIdentityProvider();
+  const credentials = new InMemoryCredentials();
   let counter = 0;
   const ports: Ports = {
     identity,
     tokens: identity,
-    credentials: new InMemoryCredentials(),
+    credentials,
+    accounts: new InMemoryAccountControl(() => credentials.store.keys()),
+    loginHistory: new InMemoryLoginHistory(),
     users: new InMemoryUsers(),
     businesses: new InMemoryBusinesses(),
     fiscalYears: new InMemoryFiscalYears(),

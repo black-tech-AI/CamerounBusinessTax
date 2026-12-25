@@ -1,4 +1,4 @@
-import { lockedError, unauthenticatedError } from "../../../domain/shared/errors";
+import { forbiddenError, lockedError, unauthenticatedError } from "../../../domain/shared/errors";
 
 /** Same answer for an unknown number and a wrong password, so numbers cannot be probed. */
 export const invalidCredentials = () =>
@@ -12,3 +12,7 @@ export function accountLocked(remainingMs: number) {
     { retryAfterSeconds: Math.ceil(remainingMs / 1000) },
   );
 }
+
+/** Persistent decision of an administrator; the reason stays internal. */
+export const accountSuspended = () =>
+  forbiddenError("ACCOUNT_SUSPENDED", "Ce compte est suspendu. Contactez le support de l'application");

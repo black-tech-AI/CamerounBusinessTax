@@ -5,6 +5,18 @@ Public : la personne qui développe l'application mobile. Ce guide explique **co
 - **Adresse de l'API** : `https://camerounbusinesstax.onrender.com` (à mettre dans une seule constante de configuration).
 - L'application n'a besoin d'**aucun SDK Firebase ni Supabase** et d'aucune clé : uniquement `fetch` et cette adresse. Ne mettez jamais de clé Supabase dans l'application.
 
+## 0. Démarrage rapide (10 lignes)
+
+1. Constante `API = "https://camerounbusinesstax.onrender.com"`. Au lancement : `GET {API}/health` (réveille le serveur gratuit, jusqu'à 1 minute).
+2. Inscription : `POST /v1/auth/register` avec `{ phone, password }` → garder `session.accessToken` et `session.refreshToken`, **afficher `recoveryCode` une seule fois**.
+3. Connexion (retour de l'utilisateur) : `POST /v1/auth/login` avec `{ phone, password }`.
+4. Toute autre route : en-tête `Authorization: Bearer <accessToken>`. Sur `401`, renouveler avec `POST /v1/auth/refresh` puis rejouer la requête une fois.
+5. Profil : `GET /v1/me` → liste des entreprises. Aucune ? `POST /v1/businesses` crée l'entreprise **et** son premier exercice.
+6. Saisie : `POST /v1/businesses/{id}/fiscal-years/{fyId}/operations` avec un `operationId` UUID choisi par l'application.
+7. Écran d'accueil : `GET …/fiscal-years/{fyId}/dashboard`.
+8. En cas d'erreur : lisez `error.code` pour décider, affichez `error.message`.
+9. Des **réponses réelles** de chacune de ces routes sont dans [`EXEMPLES_API.md`](EXEMPLES_API.md) ; les changements du contrat, datés, dans [`CHANGELOG_API.md`](CHANGELOG_API.md).
+
 ## 1. Ce qu'il faut retenir avant de commencer
 
 1. **Toutes les routes commencent par `/v1`** (sauf `GET /health`).
@@ -30,6 +42,9 @@ Public : la personne qui développe l'application mobile. Ce guide explique **co
 | `POST /v1/auth/logout` | Conn. | Déconnexion |
 | `GET /v1/me` | Conn. | Profil et entreprises |
 | `POST /v1/me/delete` | Conn. | Supprimer le compte |
+| `GET /v1/payments/config` | Conn. | Paiements Mobile Money disponibles ? (démo) |
+| `POST /v1/businesses/{id}/operations/{opId}/payment-request` | Conn. | Demander un paiement sur une vente (démo) |
+| `GET /v1/businesses/{id}/operations/{opId}/payment-request` | Conn. | Suivre le paiement demandé |
 | `POST /v1/businesses` | Conn. | Créer une entreprise (+ premier exercice) |
 | `PATCH /v1/businesses/{id}` | Conn. | Modifier l'entreprise |
 | `POST /v1/businesses/{id}/select` | Conn. | Choisir l'entreprise active |
@@ -147,7 +162,7 @@ Les interfaces TypeScript (`User`, `Business`, `Operation`, `Dashboard`, `DsfSta
 `POST /v1/auth/register` → enregistrer `session`, puis **afficher `recoveryCode` sur un écran bloquant** (« Notez ce code, il ne sera plus jamais affiché »), avec une case à cocher « Je l'ai noté » avant de continuer. Erreurs à afficher sous le champ : `INVALID_PHONE`, `WEAK_PASSWORD`, `PHONE_ALREADY_REGISTERED`.
 
 ### 4.3 Connexion
-`POST /v1/auth/login`. `INVALID_CREDENTIALS` → message sous le champ mot de passe. `ACCOUNT_LOCKED` → désactiver le bouton pendant `retryAfterSeconds` (compte à rebours). Après succès : `GET /v1/me` (voir 4.1).
+`POST /v1/auth/login`. `INVALID_CREDENTIALS` → message sous le champ mot de passe. `ACCOUNT_LOCKED` → désactiver le bouton pendant `retryAfterSeconds` (compte à rebours). `ACCOUNT_SUSPENDED` → message de suspension. Envoyer si possible l'en-tête `X-App-Version` (version de l'application). Après succès : `GET /v1/me` (voir 4.1).
 
 ### 4.4 Mot de passe oublié
 Écran : numéro + code de récupération + nouveau mot de passe → `POST /v1/auth/reset-password`. La réponse contient un **nouveau** code de récupération : l'afficher comme à l'inscription. Toutes les sessions sont fermées : renvoyer vers la connexion.
@@ -220,6 +235,7 @@ Cas à connaître : une opération **annulée** reste annulée (une modification
 | `INVALID_INPUT` | Parcourir `issues` : message sous chaque `field` |
 | Tout code avec `field` | Message sous ce champ |
 | `ACCOUNT_LOCKED` | Compte à rebours `retryAfterSeconds` |
+| `ACCOUNT_SUSPENDED` (403, à la connexion **ou sur toute requête** ; juste après la suspension, un ancien jeton peut d'abord donner `401` : le renouvellement échoue, puis la reconnexion donne ce 403) | Vider la session locale, écran « Compte suspendu, contactez le support » ; ne pas réessayer. Seuls `POST /auth/logout` et `POST /me/delete` restent permis |
 | `TOO_MANY_REQUESTS` (429) | « Trop de tentatives, patientez quelques minutes » |
 | `FISCAL_YEAR_CLOSED` | « Cet exercice est clôturé » ; proposer d'ouvrir un nouvel exercice |
 | `BLOCKING_ALERTS_OPEN`, `DSF_NOT_READY` | Renvoyer vers l'écran des alertes / relancer les contrôles |

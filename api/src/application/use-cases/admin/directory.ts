@@ -1,3 +1,4 @@
+import { AccountStatus, accountStatus } from "../../../domain/admin/account";
 import { allCategories, SYSTEM_CATEGORIES } from "../../../domain/operations/category";
 import { FiscalYear } from "../../../domain/business/fiscal-year";
 import { Operation } from "../../../domain/operations/operation";
@@ -31,9 +32,9 @@ const SYSTEM_LABELS = new Map(SYSTEM_CATEGORIES.map((category) => [category.code
 const categoryLabel = (code: string | null): string | null =>
   code === null ? null : (SYSTEM_LABELS.get(code) ?? null);
 
-export type UserStatus = "ACTIVE" | "LOCKED";
-const statusOf = (lockedUntil: number | null, now: number): UserStatus =>
-  lockedUntil !== null && lockedUntil > now ? "LOCKED" : "ACTIVE";
+export type UserStatus = AccountStatus;
+const statusOf = (row: { lockedUntil: number | null; suspendedAt: number | null }, now: number): UserStatus =>
+  accountStatus({ ...row, now });
 
 /** Keeps only the country code and the last three digits: enough for support to recognise a number. */
 export function maskPhone(phone: string): string {
@@ -48,12 +49,12 @@ export class AdminListUsers {
   async execute(input: {
     search?: string;
     status?: UserStatus;
-    preset?: "locked" | "signup_7d";
+    preset?: "locked" | "suspended" | "signup_7d";
     sort?: "createdAt" | "businesses";
     page: PageRequest;
   }) {
     const now = this.deps.clock.now();
-    const status = input.preset === "locked" ? "LOCKED" : input.status;
+    const status = input.preset === "locked" ? "LOCKED" : input.preset === "suspended" ? "SUSPENDED" : input.status;
     const [page, counts] = await Promise.all([
       this.deps.directory.listUsers(
         {
@@ -70,7 +71,10 @@ export class AdminListUsers {
     return {
       ...page,
       counts,
-      items: page.items.map(({ lockedUntil, ...row }) => ({ ...row, status: statusOf(lockedUntil, now) })),
+      items: page.items.map(({ lockedUntil, suspendedAt, ...row }) => ({
+        ...row,
+        status: statusOf({ lockedUntil, suspendedAt }, now),
+      })),
     };
   }
 }
@@ -83,13 +87,10 @@ export class AdminGetUser {
     const user = await this.deps.directory.findUser(input.userId);
     if (user === null) throw notFoundError("USER_NOT_FOUND", "Ce compte n'existe pas");
     const businesses = await this.deps.directory.listBusinesses({ ownerId: user.id }, { limit: 100, offset: 0 });
-    const { lockedUntil, ...rest } = user;
+    const { lockedUntil, suspendedAt, suspension, ...rest } = user;
+    const status = statusOf({ lockedUntil, suspendedAt }, now);
     return {
-      user: {
-        ...rest,
-        status: statusOf(lockedUntil, now),
-        lockedUntil: statusOf(lockedUntil, now) === "LOCKED" ? lockedUntil : null,
-      },
+      user: { ...rest, status, lockedUntil: status === "LOCKED" ? lockedUntil : null, suspension },
       businesses: businesses.items,
     };
   }
@@ -307,7 +308,10 @@ export class AdminSearchPlatform {
     const now = this.deps.clock.now();
     const result = await this.deps.directory.search(text, 5, now);
     return {
-      users: result.users.map(({ lockedUntil, ...row }) => ({ ...row, status: statusOf(lockedUntil, now) })),
+      users: result.users.map(({ lockedUntil, suspendedAt, ...row }) => ({
+        ...row,
+        status: statusOf({ lockedUntil, suspendedAt }, now),
+      })),
       businesses: result.businesses,
     };
   }

@@ -24,6 +24,7 @@ export const authenticateAdmin =
     // A read of personal data is traced too.
     const terms = searchTerms(req.query);
     res.locals.auditTargets = [] as string[];
+    res.locals.auditDetails = {} as Record<string, unknown>;
     res.locals.admin = current;
     res.locals.adminTokenHash = tokenHash;
     res.on("finish", () => {
@@ -35,7 +36,11 @@ export const authenticateAdmin =
           outcome: res.statusCode < 400 ? "SUCCESS" : "FAILURE",
           statusCode: res.statusCode,
           ip: req.ip,
-          ...auditTarget(res.locals.auditTargets as string[], terms),
+          ...auditTarget(
+            res.locals.auditTargets as string[],
+            terms,
+            res.locals.auditDetails as Record<string, unknown>,
+          ),
         })
         .catch((error: unknown) => log("Audit write failed", error));
     });
@@ -55,12 +60,18 @@ const searchTerms = (query: Request["query"]): Record<string, string> =>
   );
 
 /** `targetId` = the identifiers joined (owner/business/operation...), `details.query` = short search terms. */
-function auditTarget(ids: readonly string[], terms: Record<string, string>) {
+function auditTarget(ids: readonly string[], terms: Record<string, string>, extra: Record<string, unknown>) {
+  const details = { ...(Object.keys(terms).length > 0 ? { query: terms } : {}), ...extra };
   return {
     ...(ids.length > 0 ? { targetId: ids.join("/").slice(0, 300) } : {}),
-    ...(Object.keys(terms).length > 0 ? { details: { query: terms } } : {}),
+    ...(Object.keys(details).length > 0 ? { details } : {}),
   };
 }
+
+/** Called by a route to add facts to the audit line of the current call (the reason of an action, say). */
+export const noteAuditDetails = (res: Response, details: Record<string, unknown>): void => {
+  Object.assign(res.locals.auditDetails as Record<string, unknown>, details);
+};
 
 export const requireRole =
   (...roles: AdminRole[]): RequestHandler =>

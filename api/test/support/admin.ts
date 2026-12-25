@@ -15,6 +15,14 @@ export class InMemoryAdmins implements AdminRepository {
   async findByEmail(email: string) {
     return [...this.store.values()].find((admin) => admin.email === email) ?? null;
   }
+  async create(admin: Admin) {
+    if ([...this.store.values()].some((existing) => existing.email === admin.email)) return false;
+    this.store.set(admin.id, admin);
+    return true;
+  }
+  async countActiveSuperAdmins() {
+    return [...this.store.values()].filter((a) => a.role === "super_admin" && a.status === "ACTIVE").length;
+  }
   async update(id: string, mutate: (current: Admin) => Admin) {
     const current = this.store.get(id);
     if (!current) return null;
@@ -68,6 +76,18 @@ export class FakeAdminIdentity implements AdminIdentity {
   async setPassword(adminId: string, password: string) {
     this.passwords.set(adminId, password);
   }
+  readonly identities = new Map<string, string>(); // e-mail -> id of identities created through the port
+  async createIdentity(email: string, password: string) {
+    if (this.identities.has(email) || [...this.admins.store.values()].some((a) => a.email === email)) return null;
+    const id = randomUUID();
+    this.identities.set(email, id);
+    this.passwords.set(id, password);
+    return id;
+  }
+  async deleteIdentity(adminId: string) {
+    for (const [email, id] of this.identities) if (id === adminId) this.identities.delete(email);
+    this.passwords.delete(adminId);
+  }
 }
 
 /**
@@ -77,6 +97,7 @@ export class FakeAdminIdentity implements AdminIdentity {
 export class RecordingDirectory implements AdminDirectory {
   readonly calls: { method: string; args: unknown[] }[] = [];
   lockedUntil: number | null = null;
+  suspendedAt: number | null = null;
   private record<T>(method: string, args: unknown[], result: T): Promise<T> {
     this.calls.push({ method, args });
     return Promise.resolve(result);
@@ -91,11 +112,12 @@ export class RecordingDirectory implements AdminDirectory {
       createdAt: 1,
       businessCount: 1,
       lockedUntil: this.lockedUntil,
+      suspendedAt: this.suspendedAt,
     };
     return this.record("listUsers", [filter, page], this.page([row], page));
   }
   countUsersByStatus() {
-    return this.record("countUsersByStatus", [], { all: 1, active: 1, locked: 0 });
+    return this.record("countUsersByStatus", [], { all: 1, active: 1, locked: 0, suspended: 0 });
   }
   findUser(id: string) {
     if (id !== "00000000-0000-4000-8000-000000000001") return this.record("findUser", [id], null);
@@ -105,11 +127,17 @@ export class RecordingDirectory implements AdminDirectory {
       createdAt: 1,
       businessCount: 0,
       lockedUntil: this.lockedUntil,
+      suspendedAt: this.suspendedAt,
       activeBusinessId: null,
       failedAttempts: 0,
+      suspension:
+        this.suspendedAt === null ? null : { at: this.suspendedAt, byEmail: "root@example.org", reason: "Fraude" },
     });
   }
-  listBusinesses(filter: unknown, page: PageRequest) {
+  listBusinesses(
+    filter: unknown,
+    page: PageRequest,
+  ): Promise<{ items: BusinessRow[]; total: number; limit: number; offset: number }> {
     return this.record("listBusinesses", [filter, page], this.page([], page));
   }
   findBusiness(ownerId: string, businessId: string): Promise<BusinessRow | null> {
@@ -167,7 +195,7 @@ export class RecordingDirectory implements AdminDirectory {
   }
   overview(now: number) {
     return this.record("overview", [now], {
-      users: { total: 1, newLast7Days: 1, newLast30Days: 1, locked: 0 },
+      users: { total: 1, newLast7Days: 1, newLast30Days: 1, locked: 0, suspended: 0 },
       businesses: { total: 0 },
       fiscalYears: { OPEN: 0, IN_PREPARATION: 0, BLOCKED: 0, READY: 0, GENERATED: 0, EXPORTED: 0, CLOSED: 0 },
       operations: { total: 0, createdLast7Days: 0, cancelled: 0 },

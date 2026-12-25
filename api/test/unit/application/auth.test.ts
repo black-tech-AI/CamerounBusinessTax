@@ -9,7 +9,9 @@ import { expectDomainErrorAsync } from "../../support/assertions";
 import {
   FakeClock,
   FakeHasher,
+  InMemoryAccountControl,
   InMemoryCredentials,
+  InMemoryLoginHistory,
   InMemoryExportStorage,
   InMemoryReceiptStorage,
   InMemoryIdentityProvider,
@@ -29,7 +31,9 @@ function setup() {
   const recoveryCodes = new SequentialRecoveryCodes();
   const receipts = new InMemoryReceiptStorage();
   const exports = new InMemoryExportStorage();
-  const deps = { identity, credentials, users, hasher, recoveryCodes, clock };
+  const accounts = new InMemoryAccountControl(() => credentials.store.keys());
+  const history = new InMemoryLoginHistory();
+  const deps = { identity, credentials, users, accounts, history, hasher, recoveryCodes, clock };
   return {
     ...deps,
     register: new Register(deps),
@@ -328,8 +332,8 @@ describe("ResetPassword (UC3, recovery code)", () => {
 describe("RefreshSession", () => {
   it("renews a session from a valid refresh token", async () => {
     const { refresh } = setup();
-    const session = await refresh.execute({ refreshToken: "refresh-uid-1" });
-    expect(session.accessToken).toBe("access-uid-1");
+    const session = await refresh.execute({ refreshToken: "refresh-00000000-0000-4000-8000-000000000001" });
+    expect(session.accessToken).toBe("access-00000000-0000-4000-8000-000000000001");
   });
 
   it("refuses an invalid or missing refresh token", async () => {

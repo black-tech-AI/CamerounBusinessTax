@@ -4,6 +4,8 @@
 //   set ADMIN_EMAIL=you@example.org
 //   set ADMIN_PASSWORD=...
 //   set ADMIN_TOTP_SECRET=...                (only once the authenticator is enrolled)
+//   set SMOKE_ACCOUNT_ACTIONS=1              (optional: also tests lock/suspend on a throwaway account it creates and deletes)
+//   set SMOKE_ADMIN_MANAGEMENT=1             (optional: creates a test administrator, see section 3d; super_admin only)
 //   npm run smoke:admin
 // First run on a fresh admin: the script enrols the authenticator and PRINTS the secret once; add it to your
 // authenticator app, then set ADMIN_TOTP_SECRET for the next runs. Wait 30 seconds between two runs (a code works once).
@@ -135,6 +137,99 @@ async function main() {
   }
   check((await call("GET", "/users?limit=1000", token)).status === 400, "page trop grande refusee");
   check((await call("POST", "/users", token, {})).status >= 400, "aucune ecriture possible sur la consultation");
+
+  for (const name of ["users", "businesses", "fiscal-years", "operations"]) {
+    const csv = await fetch(`${API}/v1/admin/${name}.csv`, { headers: { Authorization: `Bearer ${token}` } });
+    // Read the raw bytes: fetch's text() silently drops a leading byte-order mark, which would hide it.
+    const bytes = new Uint8Array(await csv.arrayBuffer());
+    const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+    const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
+    check(
+      csv.status === 200 && /text\/csv/.test(csv.headers.get("content-type") ?? "") && hasBom && text.includes(";"),
+      `export CSV ${name} (${text.trimEnd().split("\r\n").length - 1} ligne(s), BOM ${hasBom ? "oui" : "NON"}, HTTP ${csv.status})`,
+    );
+  }
+
+  if (process.env.SMOKE_ACCOUNT_ACTIONS && (role === "super_admin" || role === "support")) {
+    console.log("3c. Actions sur les comptes (compte jetable cree puis supprime par le script)");
+    const phone = "6" + String(Math.floor(10000000 + Math.random() * 89999999));
+    const pwd = "Smoke-Test-1x";
+    const pub = async (method, path, tok, body) => {
+      const res = await fetch(`${API}/v1${path}`, {
+        method,
+        headers: { "Content-Type": "application/json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return { status: res.status, body: await res.json().catch(() => ({})) };
+    };
+    const reg = await pub("POST", "/auth/register", null, { phone, password: pwd });
+    check(reg.status === 201, "compte jetable cree");
+    if (reg.status === 201) {
+      const userToken = reg.body.session.accessToken;
+      const found = await call("GET", `/users?search=${phone}&limit=5`, token);
+      const id = found.body.items?.[0]?.id;
+      check(Boolean(id), "compte jetable retrouve dans la liste");
+      const reason = { reason: "Verification automatique" };
+      check((await call("POST", `/users/${id}/lock`, token, {})).status === 400, "motif obligatoire");
+      const lock = await call("POST", `/users/${id}/lock`, token, reason);
+      check(lock.status === 200 && lock.body.status === "LOCKED", "verrouillage");
+      const locked = await pub("POST", "/auth/login", null, { phone, password: pwd });
+      check(locked.status === 429 && locked.body.error?.code === "ACCOUNT_LOCKED", "connexion refusee (verrou)");
+      const unlock = await call("POST", `/users/${id}/unlock`, token, reason);
+      check(unlock.status === 200 && unlock.body.status === "ACTIVE", "deverrouillage");
+      const susp = await call("POST", `/users/${id}/suspend`, token, reason);
+      check(susp.status === 200 && susp.body.status === "SUSPENDED", "suspension");
+      check((await call("POST", `/users/${id}/suspend`, token, reason)).status === 409, "double suspension refusee");
+      const blocked = await pub("GET", "/me", userToken);
+      // Suspension also revokes the sessions: Supabase may then reject the old token itself (401) before our
+      // per-request check answers 403 ACCOUNT_SUSPENDED. Both mean "no access"; what matters is that it is refused.
+      check(
+        blocked.status === 401 || (blocked.status === 403 && blocked.body.error?.code === "ACCOUNT_SUSPENDED"),
+        `requete refusee malgre le jeton (HTTP ${blocked.status} ${blocked.body.error?.code ?? ""})`,
+      );
+      const noLogin = await pub("POST", "/auth/login", null, { phone, password: pwd });
+      check(noLogin.status === 403, "connexion refusee (suspendu)");
+      const react = await call("POST", `/users/${id}/reactivate`, token, reason);
+      check(react.status === 200 && react.body.status === "ACTIVE", "reactivation");
+      const again = await pub("POST", "/auth/login", null, { phone, password: pwd });
+      check(again.status === 200, "connexion de nouveau possible");
+      const hist = await call("GET", `/users/${id}/login-history`, token);
+      check(hist.status === 200 && hist.body.items.length >= 3, `historique de connexion (${hist.body.items?.length})`);
+      const del = await pub("POST", "/me/delete", again.body.session?.accessToken, { password: pwd });
+      check(del.status === 200, "compte jetable supprime");
+    }
+  }
+
+  if (process.env.SMOKE_ADMIN_MANAGEMENT && role === "super_admin") {
+    console.log("3d. Gestion des administrateurs (cree UN administrateur de test, laisse un compte desactive)");
+    const testEmail = `smoke-${Date.now()}@example.org`;
+    const testPassword = "Smoke-Admin-Test-12";
+    const reason = { reason: "Verification automatique" };
+    const created = await call("POST", "/admins", token, { email: testEmail, displayName: "Smoke Test", role: "support", password: testPassword });
+    check(created.status === 201 && created.body.admin?.status === "ACTIVE", "administrateur de test cree");
+    const id = created.body.admin?.id;
+    if (id) {
+      check(!JSON.stringify(created.body).includes(testPassword), "le mot de passe n'est pas renvoye");
+      check((await call("POST", "/admins", token, { email: testEmail, displayName: "Doublon", role: "support", password: testPassword })).status === 409, "e-mail deja utilise refuse");
+      check((await call("POST", "/admins", token, { email: "faible@example.org", displayName: "Faible", role: "support", password: "court1" })).status === 400, "mot de passe faible refuse");
+      const first = await call("POST", "/auth/login", null, { email: testEmail, password: testPassword });
+      check(first.status === 200, "le nouvel administrateur peut commencer la connexion");
+      const promoted = await call("PATCH", `/admins/${id}`, token, { role: "fiscaliste" });
+      check(promoted.status === 200 && promoted.body.admin?.role === "fiscaliste", "changement de role");
+      check((await call("PATCH", `/admins/${me.body.admin.id}`, token, { role: "support" })).status === 403, "pas de changement de son propre role");
+      check((await call("POST", `/admins/${me.body.admin.id}/disable`, token, reason)).status === 403, "pas de desactivation de soi-meme");
+      const off = await call("POST", `/admins/${id}/disable`, token, reason);
+      check(off.status === 200 && off.body.admin?.status === "DISABLED", "desactivation");
+      check((await call("POST", "/auth/login", null, { email: testEmail, password: testPassword })).status === 401, "connexion refusee une fois desactive");
+      check((await call("POST", `/admins/${id}/enable`, token, reason)).status === 200, "reactivation");
+      check((await call("POST", `/admins/${id}/reset-totp`, token, reason)).status === 200, "reinitialisation de l'authentificateur");
+      const newPwd = "Smoke-Admin-Nouveau-34";
+      check((await call("POST", `/admins/${id}/reset-password`, token, { password: newPwd })).status === 200, "reinitialisation du mot de passe");
+      check((await call("POST", "/auth/login", null, { email: testEmail, password: newPwd })).status === 200, "le nouveau mot de passe fonctionne");
+      check((await call("POST", `/admins/${id}/disable`, token, reason)).status === 200, "compte de test desactive pour finir");
+      console.log(`      A retirer a la main (SQL Editor Supabase) : delete from auth.users where id = '${id}';`);
+    }
+  }
 
   console.log("4. Deconnexion");
   const out = await call("POST", "/auth/logout", token, {});

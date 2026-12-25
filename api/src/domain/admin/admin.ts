@@ -3,6 +3,7 @@ import { forbiddenError, validationError } from "../shared/errors";
 
 export const ADMIN_ROLES = ["super_admin", "support", "fiscaliste"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
+export const isAdminRole = (value: unknown): value is AdminRole => ADMIN_ROLES.some((role) => role === value);
 export type AdminStatus = "ACTIVE" | "DISABLED";
 
 /** A back-office account. Not an entrepreneur: it never owns accounting data (DECISIONS D45). */

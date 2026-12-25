@@ -3,7 +3,7 @@ import helmet from "helmet";
 import { TokenVerifier } from "../../application/ports/auth";
 import { Container } from "../container";
 import { adminCors } from "./admin-cors";
-import { authenticate } from "./authenticate";
+import { authenticate, rejectSuspended } from "./authenticate";
 import { ErrorLogger, errorHandler, notFoundHandler } from "./errors";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
@@ -56,6 +56,7 @@ export function createApp(options: AppOptions): Express {
   v1.use("/payments/campay", paymentCallbackRoutes(container, limitPublicRoutes));
   v1.use("/auth", authRoutes(container, tokens, limitPublicRoutes));
   v1.use(authenticate(tokens));
+  v1.use(rejectSuspended(container.accounts));
   v1.use(businessRoutes(container));
   v1.use(operationRoutes(container));
   v1.use(paymentRoutes(container));

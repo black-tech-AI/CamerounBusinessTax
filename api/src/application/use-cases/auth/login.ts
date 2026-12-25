@@ -6,14 +6,22 @@ import {
 } from "../../../domain/auth/login-attempts";
 import { normalizePhoneNumber } from "../../../domain/auth/phone-number";
 import { createUser, User } from "../../../domain/auth/user";
+import { DomainError } from "../../../domain/shared/errors";
+import { AccountControl, LoginContext, LoginHistory, LoginOutcome } from "../../ports/accounts";
 import { CredentialRepository, IdentityProvider, Session, UserRepository } from "../../ports/auth";
 import { Clock } from "../../ports/system";
-import { accountLocked, invalidCredentials } from "./errors";
+import { accountLocked, accountSuspended, invalidCredentials } from "./errors";
 
 export interface LoginResult {
   user: User;
   session: Session;
 }
+
+const OUTCOME_BY_CODE: Record<string, LoginOutcome | undefined> = {
+  INVALID_CREDENTIALS: "FAILURE",
+  ACCOUNT_LOCKED: "LOCKED",
+  ACCOUNT_SUSPENDED: "SUSPENDED",
+};
 
 /**
  * UC2: signs in with phone number and password.
@@ -28,17 +36,39 @@ export class Login {
       identity: IdentityProvider;
       credentials: CredentialRepository;
       users: UserRepository;
+      accounts: AccountControl;
+      history: LoginHistory;
       clock: Clock;
     },
   ) {}
 
-  async execute(input: { phone: string; password: string }): Promise<LoginResult> {
-    const { identity, credentials, users, clock } = this.deps;
+  /**
+   * Every attempt on an existing account leaves a line in its sign-in history (best effort: the history
+   * is information for support, it must never stop someone from signing in).
+   */
+  async execute(input: { phone: string; password: string; context?: LoginContext }): Promise<LoginResult> {
     const phone = normalizePhoneNumber(input.phone);
-    const now = clock.now();
-
-    const userId = await identity.findUserIdByPhone(phone);
+    const userId = await this.deps.identity.findUserIdByPhone(phone);
     if (userId === null) throw invalidCredentials();
+    const context = input.context ?? {};
+    try {
+      const result = await this.attempt(userId, phone, input.password);
+      await this.note(userId, "SUCCESS", context);
+      return result;
+    } catch (error) {
+      const outcome = error instanceof DomainError ? OUTCOME_BY_CODE[error.code] : undefined;
+      if (outcome) await this.note(userId, outcome, context);
+      throw error;
+    }
+  }
+
+  private async note(userId: string, outcome: LoginOutcome, context: LoginContext): Promise<void> {
+    await this.deps.history.record(userId, outcome, context).catch(() => undefined);
+  }
+
+  private async attempt(userId: string, phone: string, password: string): Promise<LoginResult> {
+    const { identity, credentials, users, accounts, clock } = this.deps;
+    const now = clock.now();
 
     const counted = await credentials.update(userId, (current) => {
       if (isLocked(current.attempts, now)) throw accountLocked(remainingLockMs(current.attempts, now));
@@ -46,13 +76,19 @@ export class Login {
     });
     if (counted === null) throw invalidCredentials();
 
-    const session = typeof input.password === "string" ? await identity.signIn(phone, input.password) : null;
+    const session = typeof password === "string" ? await identity.signIn(phone, password) : null;
     if (session === null) {
       if (isLocked(counted.attempts, now)) throw accountLocked(remainingLockMs(counted.attempts, now));
       throw invalidCredentials();
     }
 
     await credentials.update(userId, (current) => ({ ...current, attempts: recordSuccessfulLogin() }));
+
+    // The password is right, but an administrator suspended the account: no session is handed out.
+    if ((await accounts.suspension(userId)) !== null) {
+      await identity.revokeSessions(userId);
+      throw accountSuspended();
+    }
 
     // A profile can be missing if a registration was interrupted: it is rebuilt here.
     let user = await users.find(userId);

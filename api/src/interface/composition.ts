@@ -5,6 +5,7 @@ import {
 } from "../infrastructure/postgres/admin-repositories";
 import { AesSecretBox, RandomSessionTokens } from "../infrastructure/security/secret-box";
 import { Rfc6238Totp } from "../infrastructure/security/totp";
+import { PostgresAccountControl, PostgresLoginHistory } from "../infrastructure/postgres/account-repositories";
 import { PostgresAdminDirectory } from "../infrastructure/postgres/admin-directory";
 import { SupabaseAdminIdentity } from "../infrastructure/supabase/supabase-admin-identity";
 import { CampayPaymentProvider } from "../infrastructure/campay/campay-payment-provider";
@@ -43,6 +44,8 @@ export function buildProductionPorts(config: Config): { ports: Ports; close: () 
       identity,
       tokens: identity,
       credentials: new PostgresCredentialRepository(pool),
+      accounts: new PostgresAccountControl(pool),
+      loginHistory: new PostgresLoginHistory(pool),
       users: new PostgresUserRepository(pool),
       businesses: new PostgresBusinessRepository(pool),
       fiscalYears: new PostgresFiscalYearRepository(pool),

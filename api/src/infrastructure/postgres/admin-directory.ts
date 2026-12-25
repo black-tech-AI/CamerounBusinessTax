@@ -77,15 +77,28 @@ export class PostgresAdminDirectory implements AdminDirectory {
   private userWhere(filter: UserFilter): Where {
     const where = new Where();
     if (filter.search) where.add(contains("u.data->>'phone'", "?"), compact(filter.search));
-    if (filter.status === "LOCKED") where.add("(c.attempts->>'lockedUntil')::bigint > ?", filter.now);
-    if (filter.status === "ACTIVE") where.add("coalesce((c.attempts->>'lockedUntil')::bigint, 0) <= ?", filter.now);
+    // Suspension outranks the temporary lock: a suspended account is never counted as locked or active.
+    if (filter.status === "SUSPENDED") where.raw("c.suspended_at is not null");
+    if (filter.status === "LOCKED") {
+      where.raw("c.suspended_at is null").add("(c.attempts->>'lockedUntil')::bigint > ?", filter.now);
+    }
+    if (filter.status === "ACTIVE") {
+      where.raw("c.suspended_at is null").add("coalesce((c.attempts->>'lockedUntil')::bigint, 0) <= ?", filter.now);
+    }
     if (filter.signedUpLast7Days) where.add("(u.data->>'createdAt')::bigint >= ?", filter.now - 7 * DAY_MS);
     return where;
   }
 
   listUsers(filter: UserFilter, page: PageRequest): Promise<Page<UserRow>> {
     const order = filter.sort === "businesses" ? "business_count desc, created_at desc" : "created_at desc";
-    type Row = { id: string; phone: string; created_at: string; business_count: number; locked_until: string | null };
+    type Row = {
+      id: string;
+      phone: string;
+      created_at: string;
+      business_count: number;
+      locked_until: string | null;
+      suspended_at: string | null;
+    };
     const from = "from public.users u left join public.credentials c on c.user_id = u.id";
     return this.paged<Row, UserRow>(
       this.userWhere(filter),
@@ -93,7 +106,8 @@ export class PostgresAdminDirectory implements AdminDirectory {
       (whereSql, limit, offset) => `
         select u.id, u.data->>'phone' as phone, (u.data->>'createdAt')::bigint as created_at,
                (select count(*)::int from public.businesses b where b.owner_id = u.id) as business_count,
-               (c.attempts->>'lockedUntil')::bigint as locked_until
+               (c.attempts->>'lockedUntil')::bigint as locked_until,
+               (extract(epoch from c.suspended_at) * 1000)::bigint as suspended_at
           ${from} ${whereSql}
          order by ${order}, u.id
          limit $${limit} offset $${offset}`,
@@ -104,18 +118,21 @@ export class PostgresAdminDirectory implements AdminDirectory {
         createdAt: n(row.created_at),
         businessCount: row.business_count,
         lockedUntil: nullable(row.locked_until),
+        suspendedAt: nullable(row.suspended_at),
       }),
     );
   }
 
   async countUsersByStatus(now: number) {
-    const { rows } = await this.pool.query<{ all: number; locked: number }>(
+    const { rows } = await this.pool.query<{ all: number; locked: number; suspended: number }>(
       `select count(*)::int as "all",
-              (count(*) filter (where (c.attempts->>'lockedUntil')::bigint > $1))::int as locked
+              (count(*) filter (where c.suspended_at is null and (c.attempts->>'lockedUntil')::bigint > $1))::int as locked,
+              (count(*) filter (where c.suspended_at is not null))::int as suspended
          from public.users u left join public.credentials c on c.user_id = u.id`,
       [now],
     );
-    return { all: rows[0].all, locked: rows[0].locked, active: rows[0].all - rows[0].locked };
+    const { all, locked, suspended } = rows[0];
+    return { all, locked, suspended, active: all - locked - suspended };
   }
 
   async findUser(id: string) {
@@ -128,12 +145,18 @@ export class PostgresAdminDirectory implements AdminDirectory {
       business_count: number;
       locked_until: string | null;
       failed_attempts: number | null;
+      suspended_at: string | null;
+      suspend_reason: string | null;
+      suspended_by_email: string | null;
     }>(
       `select u.id, u.data->>'phone' as phone, (u.data->>'createdAt')::bigint as created_at,
               u.data->>'activeBusinessId' as active_business_id,
               (select count(*)::int from public.businesses b where b.owner_id = u.id) as business_count,
               (c.attempts->>'lockedUntil')::bigint as locked_until,
-              (c.attempts->>'failedAttempts')::int as failed_attempts
+              (c.attempts->>'failedAttempts')::int as failed_attempts,
+              (extract(epoch from c.suspended_at) * 1000)::bigint as suspended_at,
+              c.suspend_reason,
+              (select a.email from public.admins a where a.id = c.suspended_by) as suspended_by_email
          from public.users u left join public.credentials c on c.user_id = u.id
         where u.id = $1`,
       [id],
@@ -146,8 +169,13 @@ export class PostgresAdminDirectory implements AdminDirectory {
       createdAt: n(row.created_at),
       businessCount: row.business_count,
       lockedUntil: nullable(row.locked_until),
+      suspendedAt: nullable(row.suspended_at),
       activeBusinessId: row.active_business_id,
       failedAttempts: row.failed_attempts ?? 0,
+      suspension:
+        row.suspended_at === null
+          ? null
+          : { at: n(row.suspended_at), byEmail: row.suspended_by_email, reason: row.suspend_reason ?? "" },
     };
   }
 
@@ -527,7 +555,9 @@ export class PostgresAdminDirectory implements AdminDirectory {
            (select count(*)::int from public.users) as users_total,
            (select count(*)::int from public.users where (data->>'createdAt')::bigint >= $1) as users_7,
            (select count(*)::int from public.users where (data->>'createdAt')::bigint >= $2) as users_30,
-           (select count(*)::int from public.credentials where (attempts->>'lockedUntil')::bigint > $3) as users_locked,
+           (select count(*)::int from public.credentials
+             where suspended_at is null and (attempts->>'lockedUntil')::bigint > $3) as users_locked,
+           (select count(*)::int from public.credentials where suspended_at is not null) as users_suspended,
            (select count(*)::int from public.businesses) as businesses,
            (select count(*)::int from public.operations) as operations,
            (select count(*)::int from public.operations where (data->>'createdAt')::bigint >= $1) as operations_7,
@@ -557,7 +587,13 @@ export class PostgresAdminDirectory implements AdminDirectory {
     for (const row of years.rows) if (row.status in byStatus) byStatus[row.status] = row.total;
     const p = payments.rows[0];
     return {
-      users: { total: c.users_total, newLast7Days: c.users_7, newLast30Days: c.users_30, locked: c.users_locked },
+      users: {
+        total: c.users_total,
+        newLast7Days: c.users_7,
+        newLast30Days: c.users_30,
+        locked: c.users_locked,
+        suspended: c.users_suspended,
+      },
       businesses: { total: c.businesses },
       fiscalYears: byStatus,
       operations: { total: c.operations, createdLast7Days: c.operations_7, cancelled: c.operations_cancelled },

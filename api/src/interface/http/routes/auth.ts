@@ -22,7 +22,12 @@ export function authRoutes(container: Container, tokens: TokenVerifier, limitPub
     res.status(201).json(await container.register.execute(input(registerSchema, req)));
   });
   router.post("/login", async (req, res) => {
-    res.json(await container.login.execute(input(loginSchema, req)));
+    const context = {
+      ip: req.ip,
+      userAgent: req.get("user-agent"),
+      appVersion: req.get("x-app-version"),
+    };
+    res.json(await container.login.execute({ ...input(loginSchema, req), context }));
   });
   router.post("/refresh", async (req, res) => {
     res.json({ session: await container.refreshSession.execute(input(refreshSchema, req)) });

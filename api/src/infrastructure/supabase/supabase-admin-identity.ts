@@ -24,6 +24,20 @@ export class SupabaseAdminIdentity implements AdminIdentity {
     return true;
   }
 
+  async createIdentity(email: string, password: string): Promise<string | null> {
+    const { data, error } = await this.admin.auth.admin.createUser({ email, password, email_confirm: true });
+    if (error) {
+      if (error.code === "email_exists") return null;
+      throw error;
+    }
+    return data.user.id;
+  }
+
+  async deleteIdentity(adminId: string): Promise<void> {
+    const { error } = await this.admin.auth.admin.deleteUser(adminId);
+    if (error) throw error;
+  }
+
   async setPassword(adminId: string, password: string): Promise<void> {
     const { error } = await this.admin.auth.admin.updateUserById(adminId, { password });
     if (error) throw error;

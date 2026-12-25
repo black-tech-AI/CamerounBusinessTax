@@ -1,3 +1,11 @@
+import {
+  AccountControl,
+  LoginContext,
+  LoginEvent,
+  LoginHistory,
+  LoginOutcome,
+  Suspension,
+} from "../../src/application/ports/accounts";
 /**
  * In-memory implementations of the application ports. They exist for unit tests only and are
  * never part of the deployed code (`tsconfig.build.json` compiles `src/` alone).
@@ -70,7 +78,7 @@ export class InMemoryIdentityProvider implements IdentityProvider, TokenVerifier
   readonly revoked: string[] = [];
   readonly deleted: string[] = [];
   signInCalls = 0;
-  private readonly revokedNow = new Set<string>();
+  readonly revokedNow = new Set<string>();
   private counter = 0;
 
   async findUserIdByPhone(phone: string): Promise<string | null> {
@@ -81,7 +89,8 @@ export class InMemoryIdentityProvider implements IdentityProvider, TokenVerifier
       throw conflictError("PHONE_ALREADY_REGISTERED", "Un compte existe déjà avec ce numéro", { field: "phone" });
     }
     this.counter += 1;
-    const id = `uid-${this.counter}`;
+    // A real UUID, like the ones Supabase Auth hands out.
+    const id = `00000000-0000-4000-8000-${String(this.counter).padStart(12, "0")}`;
     this.idByPhone.set(phone, id);
     this.passwords.set(id, password);
     return id;
@@ -304,5 +313,54 @@ export class InMemoryExportStorage implements ExportStorage {
   }
   async createDownloadUrl(path: string, validForSeconds: number): Promise<string> {
     return `https://storage.test/download/${path}?expires=${validForSeconds}`;
+  }
+}
+
+/** Suspension and sign-in history held in memory (tests only). */
+export class InMemoryAccountControl implements AccountControl {
+  readonly store = new Map<string, Suspension>();
+  /** Accounts that exist (the test app registers them through the credentials store). */
+  constructor(private readonly known: () => Iterable<string>) {}
+
+  async suspension(userId: string): Promise<Suspension | null> {
+    return this.store.get(userId) ?? null;
+  }
+  async suspend(userId: string, suspension: Suspension) {
+    if (![...this.known()].includes(userId)) return "NOT_FOUND" as const;
+    if (this.store.has(userId)) return "ALREADY_SUSPENDED" as const;
+    this.store.set(userId, suspension);
+    return "DONE" as const;
+  }
+  async reactivate(userId: string) {
+    if (![...this.known()].includes(userId)) return "NOT_FOUND" as const;
+    return this.store.delete(userId) ? ("DONE" as const) : ("NOT_SUSPENDED" as const);
+  }
+}
+
+export class InMemoryLoginHistory implements LoginHistory {
+  readonly events: (LoginEvent & { userId: string })[] = [];
+  private next = 1;
+  failNext = false;
+  async record(userId: string, result: LoginOutcome, context: LoginContext): Promise<void> {
+    if (this.failNext) {
+      this.failNext = false;
+      throw new Error("history unavailable");
+    }
+    this.events.push({
+      id: this.next++,
+      userId,
+      at: this.events.length,
+      result,
+      ip: context.ip ?? null,
+      userAgent: context.userAgent ?? null,
+      appVersion: context.appVersion ?? null,
+    });
+  }
+  async recent(userId: string, limit: number): Promise<LoginEvent[]> {
+    return this.events
+      .filter((event) => event.userId === userId)
+      .reverse()
+      .slice(0, limit)
+      .map(({ userId: _ignored, ...event }) => event);
   }
 }

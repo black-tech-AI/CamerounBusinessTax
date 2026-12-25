@@ -40,6 +40,22 @@ export class PostgresAdminRepository implements AdminRepository {
     return rows[0] ? toAdmin(rows[0]) : null;
   }
 
+  async create(admin: Admin, createdBy: string): Promise<boolean> {
+    const done = await this.pool.query(
+      `insert into public.admins (id, email, display_name, role, status, created_by)
+       values ($1, $2, $3, $4, $5, $6) on conflict (email) do nothing`,
+      [admin.id, admin.email, admin.displayName, admin.role, admin.status, createdBy],
+    );
+    return done.rowCount === 1;
+  }
+
+  async countActiveSuperAdmins(): Promise<number> {
+    const { rows } = await this.pool.query<{ n: number }>(
+      "select count(*)::int as n from public.admins where role = 'super_admin' and status = 'ACTIVE'",
+    );
+    return rows[0].n;
+  }
+
   update(id: string, mutate: (current: Admin) => Admin): Promise<Admin | null> {
     return inTransaction(this.pool, async (client) => {
       const { rows } = await client.query<AdminRow>("select * from public.admins where id = $1 for update", [id]);
@@ -48,9 +64,18 @@ export class PostgresAdminRepository implements AdminRepository {
       await client.query(
         `update public.admins
             set status = $2, totp_secret_enc = $3, totp_confirmed = $4, last_totp_step = $5,
-                attempts = $6, updated_at = now()
+                attempts = $6, role = $7, display_name = $8, updated_at = now()
           where id = $1`,
-        [id, next.status, next.totpSecretSealed, next.totpConfirmed, next.lastTotpStep, JSON.stringify(next.attempts)],
+        [
+          id,
+          next.status,
+          next.totpSecretSealed,
+          next.totpConfirmed,
+          next.lastTotpStep,
+          JSON.stringify(next.attempts),
+          next.role,
+          next.displayName,
+        ],
       );
       return next;
     });

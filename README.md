@@ -145,7 +145,7 @@ npm run test:integration
 
 ## 10. Intégration React Native
 
-Tout est dans [`docs/API.md`](docs/API.md). L'application appelle l'API avec `fetch` : aucun SDK Firebase ou Supabase, et surtout aucune clé `service_role` dans l'application.
+Tout est dans [`docs/API.md`](docs/API.md) (contrat), [`docs/EXEMPLES_API.md`](docs/EXEMPLES_API.md) (réponses réelles) et [`docs/CHANGELOG_API.md`](docs/CHANGELOG_API.md) (changements du contrat, datés). L'application appelle l'API avec `fetch` : aucun SDK Firebase ou Supabase, et surtout aucune clé `service_role` dans l'application.
 
 ## 11. Créer une archive
 
@@ -185,7 +185,7 @@ Le script crée un compte de test temporaire, puis vérifie : inscription, conne
 
 
 ## Portail d'administration (API web)
-L'API expose `/v1/admin` pour le portail web (connexion mot de passe + code TOTP, rôles, journal d'audit). Contrat complet et mise en route : `docs/API_ADMIN.md`. Nouvelles variables : `ADMIN_ENCRYPTION_KEY` (obligatoire pour activer le portail ; `npm run admin:key`) et `ADMIN_ALLOWED_ORIGINS` (origines du portail autorisées par CORS). Scripts : `npm run bootstrap:admin`, `npm run smoke:admin`. Migration : `0005_admin.sql`. Consultation en lecture seule (comptes, entreprises, exercices, opérations, DSF, alertes, vue d'ensemble, recherche, paiements) : section « Consultation » de `docs/API_ADMIN.md` ; tests d'intégration SQL : `set TEST_DATABASE_URL=...` puis `npm run test:integration` (base jetable uniquement).
+L'API expose `/v1/admin` pour le portail web (connexion mot de passe + code TOTP, rôles, journal d'audit). Contrat complet et mise en route : `docs/API_ADMIN.md`. Nouvelles variables : `ADMIN_ENCRYPTION_KEY` (obligatoire pour activer le portail ; `npm run admin:key`) et `ADMIN_ALLOWED_ORIGINS` (origines du portail autorisées par CORS). Scripts : `npm run bootstrap:admin`, `npm run smoke:admin`. Migrations : `0005_admin.sql`, `0007_account_control.sql` (suspension, historique de connexion). Consultation en lecture seule (comptes, entreprises, exercices, opérations, DSF, alertes, vue d'ensemble, recherche, paiements) : section « Consultation » de `docs/API_ADMIN.md` ; actions sur les comptes (verrouiller, déverrouiller, suspendre, réactiver) : section « Actions sur les comptes » ; tests d'intégration SQL : `set TEST_DATABASE_URL=...` puis `npm run test:integration` (base jetable uniquement).
 
 
 ## Paiement Mobile Money (Campay, démonstration)

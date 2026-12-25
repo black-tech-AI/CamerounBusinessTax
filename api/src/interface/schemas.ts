@@ -202,8 +202,8 @@ const OPERATION_TYPE_VALUES = ["SALE", "PURCHASE", "EXPENSE"] as const;
 export const adminUsersQuerySchema = z.object({
   ...pageFields,
   search: searchText,
-  status: z.enum(["ACTIVE", "LOCKED"]).optional(),
-  preset: z.enum(["locked", "signup_7d"]).optional(),
+  status: z.enum(["ACTIVE", "LOCKED", "SUSPENDED"]).optional(),
+  preset: z.enum(["locked", "suspended", "signup_7d"]).optional(),
   sort: z.enum(["createdAt", "businesses"]).optional(),
 });
 export const adminBusinessesQuerySchema = z.object({
@@ -241,5 +241,24 @@ export const adminPaymentsQuerySchema = z.object({
 });
 export const adminSearchQuerySchema = z.object({ q: z.string().max(100) });
 export const adminUserParamsSchema = z.object({ userId: uuid });
+export const adminIdParamsSchema = z.object({ adminId: uuid });
+const adminRole = z.enum(["super_admin", "support", "fiscaliste"]);
+/** New administrator: the password is set by the creator and passed on outside the application. */
+export const adminCreateSchema = z
+  .object({
+    email: z.string().trim().max(254),
+    displayName: z.string().trim().min(1).max(100),
+    role: adminRole,
+    password: z.string().max(128),
+  })
+  .strict();
+export const adminUpdateSchema = z
+  .object({ role: adminRole.optional(), displayName: z.string().trim().min(1).max(100).optional() })
+  .strict()
+  .refine((value) => value.role !== undefined || value.displayName !== undefined, { message: "Nothing to change" });
+export const adminResetPasswordSchema = z.object({ password: z.string().max(128) }).strict();
 export const adminBusinessParamsSchema = z.object({ ownerId: uuid, businessId: entityId });
 export const adminOperationParamsSchema = z.object({ ownerId: uuid, businessId: entityId, operationId: entityId });
+
+/** Reason of a back-office action on an account: required, kept in the audit log. */
+export const adminAccountActionSchema = z.object({ reason: z.string().trim().min(3).max(300) }).strict();

@@ -31,3 +31,15 @@ export function recordFailedAttempt(state: LoginAttemptState, now: number): Logi
 }
 
 export const recordSuccessfulLogin = (): LoginAttemptState => INITIAL_LOGIN_ATTEMPTS;
+
+/** A lock set by an administrator lasts a day: long enough to matter, short enough not to be forgotten. */
+export const MANUAL_LOCK_MS = 24 * 60 * 60 * 1000;
+
+/** Immediate lock decided by an administrator. The failure count is kept as it was. */
+export const lockManually = (state: LoginAttemptState, now: number): LoginAttemptState => ({
+  failedAttempts: state.failedAttempts,
+  lockedUntil: now + MANUAL_LOCK_MS,
+});
+
+/** Lifts a lock and clears the failure count. */
+export const unlockAttempts = (): LoginAttemptState => INITIAL_LOGIN_ATTEMPTS;

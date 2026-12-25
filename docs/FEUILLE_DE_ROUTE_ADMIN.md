@@ -95,3 +95,6 @@ Seules les **questions 1 et 2** conditionnent le démarrage de l'étape A.
 ## Mise à jour du 22/12/2026
 - Étape A vérifiée par l'utilisateur sur sa vraie installation. Étape B codée et testée localement (D54) : en attente de sa vérification sur Supabase. Écarts à la spécification relevés et documentés dans D54 : audit réservé au super_admin, identifiants composés `ownerId/businessId`, statut de compte limité à `ACTIVE`/`LOCKED` avant l'étape C, lien de téléchargement des justificatifs reporté à l'étape D.
 
+
+## Mise à jour du 23/12/2026
+- Étape B vérifiée sur Supabase. Étape C (verrouiller, déverrouiller, suspendre, réactiver, historique de connexion) codée et testée localement (D55) : en attente de `npm run migrate` et de la section 3c de `smoke:admin`. Écarts à la spécification : suspension portée par `credentials`, verrou manuel de 24 h, liste d'appareils remplacée par l'historique de connexion.

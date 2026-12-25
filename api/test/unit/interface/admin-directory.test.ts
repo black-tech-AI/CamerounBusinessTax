@@ -73,13 +73,27 @@ describe("back-office consultation: access", () => {
     }
   });
 
-  it("declares only GET handlers (structural guarantee, OPS-05)", () => {
+  it("declares only GET handlers, plus account and administrator actions, none on business data (structural guarantee, OPS-05)", () => {
     const router = adminDirectoryRoutes({} as never);
-    const methods = (router as unknown as { stack: { route?: { methods: Record<string, boolean> } }[] }).stack
+    const routes = (
+      router as unknown as { stack: { route?: { path: string; methods: Record<string, boolean> } }[] }
+    ).stack
       .filter((layer) => layer.route)
-      .flatMap((layer) => Object.keys(layer.route!.methods));
-    expect(methods.length).toBeGreaterThan(8);
-    expect(new Set(methods)).toEqual(new Set(["get"]));
+      .flatMap((layer) => Object.keys(layer.route!.methods).map((method) => `${method} ${layer.route!.path}`));
+    const writes = routes.filter((route) => !route.startsWith("get ")).sort();
+    expect(writes).toEqual([
+      "patch /admins/:adminId",
+      "post /admins",
+      "post /admins/:adminId/disable",
+      "post /admins/:adminId/enable",
+      "post /admins/:adminId/reset-password",
+      "post /admins/:adminId/reset-totp",
+      "post /users/:userId/lock",
+      "post /users/:userId/reactivate",
+      "post /users/:userId/suspend",
+      "post /users/:userId/unlock",
+    ]);
+    expect(routes.length).toBeGreaterThan(12);
   });
 });
 
@@ -88,7 +102,7 @@ describe("back-office consultation: users", () => {
     const h = await setup();
     const active = await h.get("/users");
     expect(active.body.items[0].status).toBe("ACTIVE");
-    expect(active.body.counts).toEqual({ all: 1, active: 1, locked: 0 });
+    expect(active.body.counts).toEqual({ all: 1, active: 1, locked: 0, suspended: 0 });
     h.adminParts.directory.lockedUntil = h.ports.clock.now() + 60_000;
     const locked = await h.get("/users");
     expect(locked.body.items[0].status).toBe("LOCKED");

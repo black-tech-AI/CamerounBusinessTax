@@ -129,3 +129,35 @@ Lire `README.md`, ce fichier et `DECISIONS.md`. Continuer par l'étape 1 ci-dess
 - Dernière étape vérifiée : tests locaux de l'étape B. Prochaine tâche : étape C (verrouiller/déverrouiller, suspendre un compte avec `ACCOUNT_SUSPENDED`, `login_history`), après retour de la vérification de l'étape B.
 - Pour relancer les tests d'intégration en local (CMD) : `set TEST_DATABASE_URL=postgresql://utilisateur:motdepasse@hote:5432/base_de_test` puis `npm run test:integration` ; la base doit être jetable (migrations 0001 à 0006 appliquées, schéma `auth` présent).
 
+
+## Admin, étape C : actions sur les comptes (23/12/2026)
+- **CODÉE ET TESTÉE ICI, PAS ENCORE VÉRIFIÉE sur la base Supabase de l'utilisateur.** Décision D55 (Checkpoint 13). Étape B vérifiée par l'utilisateur sur Supabase.
+  - Créés : `supabase/migrations/0007_account_control.sql`, `api/src/domain/admin/account.ts`, `api/src/application/ports/accounts.ts`, `api/src/application/use-cases/admin/accounts.ts`, `api/src/infrastructure/postgres/account-repositories.ts`, `api/test/unit/interface/admin-accounts.test.ts`, `api/test/integration/admin-accounts.test.ts`.
+  - Modifiés : `domain/auth/login-attempts.ts`, `use-cases/auth/login.ts` et `errors.ts`, `interface/container.ts`, `composition.ts`, `app.ts`, `authenticate.ts` (`rejectSuspended`), `admin-authenticate.ts`, `routes/auth.ts`, `routes/admin-directory.ts`, `schemas.ts`, annuaire (statut `SUSPENDED`, compteurs), `test/support/*`, `scripts/smoke-admin.js` (section 3c), docs API, API_ADMIN, GUIDE_FRONTEND, README, DECISIONS (D55).
+  - **Vérifié ici** : `tsc`, `eslint`, `prettier`, build ; **457 tests unitaires verts** ; **21 tests d'intégration verts** sur PostgreSQL 16 jetable ; migration 0007 appliquée et rejouée.
+  - **Non vérifié** : migration 0007 sur Supabase ; section 3c de `smoke:admin` sur votre installation.
+- **À faire par l'utilisateur (CMD, dossier `api`)** : copier le zip ; `npm run migrate` (applique 0007) ; redémarrer `npm run dev` ; `set SMOKE_ACCOUNT_ACTIONS=1` (avec `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_TOTP_SECRET`) puis `npm run smoke:admin` ; section « 3c » verte attendue ; relancer aussi `npm run smoke` (non-régression).
+- Application mobile : traiter `ACCOUNT_SUSPENDED` (403), voir `docs/GUIDE_FRONTEND.md`.
+- Dernière étape vérifiée : tests locaux de l'étape C. Prochaine tâche : étape D (réglages, règles en bac à sable, modèle DSF, création/désactivation d'administrateurs, exports CSV, lien de justificatif, réinitialisation TOTP).
+
+## Admin, étape D, premier lot : gestion des administrateurs + documentation (24/12/2026)
+- **CODÉE ET TESTÉE ICI, PAS ENCORE VÉRIFIÉE sur votre Supabase** (Checkpoint 14). Décision D56. Étape C : vérifiée par l'utilisateur sur Supabase (section 3c verte sauf un test trop strict du script, corrigé : l'ancien jeton peut recevoir 401 ou 403).
+  - Créés : `api/src/application/use-cases/admin/management.ts`, `api/test/unit/interface/admin-management.test.ts`, `docs/EXEMPLES_API.md` (réponses réelles générées par le code), `docs/CHANGELOG_API.md`.
+  - Modifiés : `ports/admin.ts`, `infrastructure/postgres/admin-repositories.ts` (création, comptage, rôle/nom enregistrés), `infrastructure/supabase/supabase-admin-identity.ts`, `domain/admin/admin.ts`, `interface/container.ts`, `routes/admin-directory.ts`, `schemas.ts`, `test/support/admin.ts`, `test/integration/admin-accounts.test.ts`, `scripts/smoke-admin.js` (3c corrigée, 3d), `docs/API_ADMIN.md`, `docs/API.md` (format d'erreur corrigé, 403 et 502), `docs/GUIDE_FRONTEND.md` (démarrage rapide, routes de paiement), README, DECISIONS (D56).
+  - **Vérifié ici** : `tsc`, `eslint`, `prettier`, build ; **473 tests unitaires verts** ; **23 tests d'intégration verts** sur PostgreSQL 16 jetable.
+  - **Non vérifié** : création d'un administrateur sur Supabase réel (section 3d du smoke) ; `npm run smoke:admin` section 3c après correction.
+- **À faire par l'utilisateur (CMD, dossier `api`)** : copier le zip ; redémarrer `npm run dev` (pas de migration nouvelle) ; `set SMOKE_ACCOUNT_ACTIONS=1` et `set SMOKE_ADMIN_MANAGEMENT=1` avec les variables admin habituelles, puis `npm run smoke:admin` ; attendre « Tout est OK ».
+- Reste de l'étape D (lots suivants) : paramètres éditables lus par le code (PAR), règles de contrôle en bac à sable (RGL), plan SYSCOHADA (SYS), modèle DSF (MDL), exports CSV, suivi de synchronisation (SYN), lien de téléchargement des justificatifs. Dernière étape vérifiée : tests locaux du premier lot de l'étape D.
+
+## Admin, étape D, lot 2 : exports CSV (25/12/2026)
+- **CODÉ ET TESTÉ ICI, PAS ENCORE VÉRIFIÉ sur votre Supabase** (Checkpoint 15). Décision D57. Lot 1 (gestion des administrateurs) : confirmé « tout est ok » par l'utilisateur le 25/12.
+  - Créés : `api/src/interface/http/csv.ts`, `api/test/unit/interface/admin-exports.test.ts`.
+  - Modifiés : `routes/admin-directory.ts` (`/users.csv`, `/businesses.csv`, `/fiscal-years.csv`, `/operations.csv`), `test/support/admin.ts`, `scripts/smoke-admin.js` (exports dans la section 3b), `docs/API_ADMIN.md`, `DECISIONS.md` (D57).
+  - **Suivi de synchronisation (SYN-01 à 04) NON fait, volontairement** : le serveur ne conserve ni file de mutations en attente, ni conflits, ni versions successives d'une opération (la file est dans l'application mobile). Des chiffres affichés sans ces données seraient inventés. Cela demande d'abord SYN-05 (conservation des versions à chaque modification, nouvelle table) : décision à prendre avec l'utilisateur.
+- **À faire par l'utilisateur** : copier le zip, redémarrer `npm run dev`, relancer `npm run smoke:admin` (les 4 lignes « export CSV » doivent être OK).
+- Reste de l'étape D : paramètres éditables (PAR), règles en bac à sable (RGL), plan SYSCOHADA (SYS), modèle DSF (MDL), lien de téléchargement des justificatifs, conservation des versions (SYN-05).
+
+## Correctif du smoke des exports et décision sur la synchronisation (25/12/2026)
+- Résultat du Checkpoint 15 chez l'utilisateur : tout vert sauf les 4 lignes « export CSV ». Cause : **défaut du script de test**, pas du serveur : `fetch().text()` supprime silencieusement la marque d'ordre des octets (BOM) au début du texte, le test ne la voyait donc pas. Le script lit maintenant les octets bruts (affiche « BOM oui/NON » et le statut HTTP) ; un test unitaire vérifie sur les octets réellement envoyés que `EF BB BF` est présent. Sections 3c et 3d : entièrement vertes chez l'utilisateur sur Supabase (3d a laissé un administrateur de test désactivé, SQL de suppression affiché par le script).
+- **Décision de l'utilisateur (25/12)** : le suivi de synchronisation (SYN-01 à 05) est **abandonné** pour l'instant ; ni écran d'activité, ni conservation des versions. Raison technique : le serveur ne conserve ni file, ni échecs, ni versions antérieures. À reprendre éventuellement après la présentation.
+- Reste de l'étape D : lien de téléchargement des justificatifs, plan SYSCOHADA, modèle DSF, règles et paramètres éditables (à traiter un par un).

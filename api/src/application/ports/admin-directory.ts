@@ -30,6 +30,8 @@ export interface UserRow {
   readonly businessCount: number;
   /** End of the current anti-brute-force lock (ms), or null when the account is not locked. */
   readonly lockedUntil: number | null;
+  /** When an administrator suspended the account, or null. */
+  readonly suspendedAt: number | null;
 }
 
 export interface BusinessRow {
@@ -125,7 +127,7 @@ export interface AdminRow {
 }
 
 export interface Overview {
-  readonly users: { total: number; newLast7Days: number; newLast30Days: number; locked: number };
+  readonly users: { total: number; newLast7Days: number; newLast30Days: number; locked: number; suspended: number };
   readonly businesses: { total: number };
   readonly fiscalYears: Record<FiscalYearStatus, number>;
   readonly operations: { total: number; createdLast7Days: number; cancelled: number };
@@ -140,7 +142,7 @@ export interface SearchResult {
 
 export interface UserFilter {
   readonly search?: string;
-  readonly status?: "ACTIVE" | "LOCKED";
+  readonly status?: "ACTIVE" | "LOCKED" | "SUSPENDED";
   /** Only accounts created in the last seven days. */
   readonly signedUpLast7Days?: boolean;
   readonly sort: "createdAt" | "businesses";
@@ -163,8 +165,15 @@ export interface OperationFilter {
 
 export interface AdminDirectory {
   listUsers(filter: UserFilter, page: PageRequest): Promise<Page<UserRow>>;
-  countUsersByStatus(now: number): Promise<{ all: number; active: number; locked: number }>;
-  findUser(id: string): Promise<(UserRow & { activeBusinessId: string | null; failedAttempts: number }) | null>;
+  countUsersByStatus(now: number): Promise<{ all: number; active: number; locked: number; suspended: number }>;
+  findUser(id: string): Promise<
+    | (UserRow & {
+        activeBusinessId: string | null;
+        failedAttempts: number;
+        suspension: { at: number; byEmail: string | null; reason: string } | null;
+      })
+    | null
+  >;
 
   listBusinesses(
     filter: { search?: string; regime?: string; ownerId?: string },

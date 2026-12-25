@@ -46,6 +46,21 @@ import {
   AdminListPayments,
   AdminListAdmins,
 } from "../application/use-cases/admin/directory";
+import {
+  AdminLockUser,
+  AdminLoginHistory,
+  AdminReactivateUser,
+  AdminSuspendUser,
+  AdminUnlockUser,
+} from "../application/use-cases/admin/accounts";
+import {
+  AdminCreateAdmin,
+  AdminResetAdminPassword,
+  AdminResetTotp,
+  AdminSetAdminStatus,
+  AdminUpdateAdmin,
+} from "../application/use-cases/admin/management";
+import { AccountControl, LoginHistory } from "../application/ports/accounts";
 import { AdminDirectory } from "../application/ports/admin-directory";
 import { DeleteAccount } from "../application/use-cases/auth/delete-account";
 import { Login } from "../application/use-cases/auth/login";
@@ -100,6 +115,9 @@ export interface Ports {
   identity: IdentityProvider;
   tokens: TokenVerifier;
   credentials: CredentialRepository;
+  /** Suspension of accounts and sign-in history (DECISIONS D55). */
+  accounts: AccountControl;
+  loginHistory: LoginHistory;
   users: UserRepository;
   businesses: BusinessRepository;
   fiscalYears: FiscalYearRepository;
@@ -121,7 +139,8 @@ export interface Ports {
 
 /** Composition: wires every use case to the ports. */
 export function buildContainer(ports: Ports) {
-  const { identity, credentials, users, businesses, fiscalYears, operations, categories, customers } = ports;
+  const { identity, credentials, accounts, loginHistory } = ports;
+  const { users, businesses, fiscalYears, operations, categories, customers } = ports;
   const { alerts, dsf, generator, exports, storage, hasher, recoveryCodes, clock, ids } = ports;
   const operationDeps = { businesses, fiscalYears, operations, categories, customers, ids, clock };
   const receiptDeps = { businesses, fiscalYears, operations, storage, clock };
@@ -130,7 +149,17 @@ export function buildContainer(ports: Ports) {
   const updateOperation = new UpdateOperation(operationDeps);
   const cancelOperation = new CancelOperation(operationDeps);
 
-  const admin = ports.admin ? buildAdminContainer(ports.admin, clock, { fiscalYears, operations, categories }) : null;
+  const admin = ports.admin
+    ? buildAdminContainer(ports.admin, clock, {
+        fiscalYears,
+        operations,
+        categories,
+        credentials,
+        accounts,
+        loginHistory,
+        identity,
+      })
+    : null;
 
   const payments = ports.payments
     ? (() => {
@@ -148,8 +177,9 @@ export function buildContainer(ports: Ports) {
   return {
     admin,
     payments,
+    accounts,
     register: new Register({ identity, credentials, users, hasher, recoveryCodes, clock }),
-    login: new Login({ identity, credentials, users, clock }),
+    login: new Login({ identity, credentials, users, accounts, history: loginHistory, clock }),
     refreshSession: new RefreshSession({ identity }),
     resetPassword: new ResetPassword({ identity, credentials, hasher, recoveryCodes, clock }),
     logout: new Logout({ identity }),
@@ -190,10 +220,24 @@ export type Container = ReturnType<typeof buildContainer>;
 function buildAdminContainer(
   ports: AdminPorts,
   clock: Clock,
-  shared: { fiscalYears: FiscalYearRepository; operations: OperationRepository; categories: CategoryRepository },
+  shared: {
+    fiscalYears: FiscalYearRepository;
+    operations: OperationRepository;
+    categories: CategoryRepository;
+    credentials: CredentialRepository;
+    accounts: AccountControl;
+    loginHistory: LoginHistory;
+    identity: IdentityProvider;
+  },
 ) {
   const { admins, sessions, audit, identity, totp, box, tokens, directory } = ports;
   const reading = { directory, clock };
+  const acting = {
+    credentials: shared.credentials,
+    accounts: shared.accounts,
+    identity: shared.identity,
+    clock,
+  };
   const base = { admins, sessions, audit, tokens, clock };
   return {
     login: new AdminLogin({ ...base, identity }),
@@ -216,6 +260,16 @@ function buildAdminContainer(
     listAlerts: new AdminListAlerts(reading),
     listPayments: new AdminListPayments(reading),
     listAdmins: new AdminListAdmins(reading),
+    lockUser: new AdminLockUser(acting),
+    unlockUser: new AdminUnlockUser(acting),
+    suspendUser: new AdminSuspendUser(acting),
+    reactivateUser: new AdminReactivateUser(acting),
+    loginHistory: new AdminLoginHistory({ directory, history: shared.loginHistory }),
+    createAdmin: new AdminCreateAdmin({ admins, sessions, identity }),
+    updateAdmin: new AdminUpdateAdmin({ admins, sessions }),
+    setAdminStatus: new AdminSetAdminStatus({ admins, sessions }),
+    resetAdminTotp: new AdminResetTotp({ admins, sessions }),
+    resetAdminPassword: new AdminResetAdminPassword({ admins, sessions, identity }),
     audit,
   };
 }

@@ -54,14 +54,16 @@ interface ApiError {
 |-------------|---------------|
 | 400 | Donnée invalide (`field` indique laquelle), JSON invalide |
 | 401 | Non connecté, mot de passe faux, code de récupération faux, session expirée |
+| 403 | Compte suspendu par l'administration (`ACCOUNT_SUSPENDED`) |
 | 404 | Élément inexistant (ou appartenant à un autre compte), route inconnue |
 | 409 | Conflit (numéro déjà inscrit, nom déjà pris, chevauchement) |
 | 413 | Corps trop volumineux |
 | 422 | Action impossible dans l'état actuel (exercice clôturé, catégorie incompatible...) |
 | 429 | Compte verrouillé après 5 échecs, ou trop de requêtes |
 | 500 | Erreur inattendue (`INTERNAL`) : réessayer plus tard |
+| 502 | Service de paiement indisponible (`PAYMENT_PROVIDER_UNAVAILABLE`) |
 
-Codes d'erreur métier (`details.code`) : `INVALID_INPUT`, `AUTH_REQUIRED`, `INVALID_PHONE`, `WEAK_PASSWORD`, `PHONE_ALREADY_REGISTERED`, `INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`, `INVALID_RECOVERY_CODE`, `SESSION_EXPIRED`, `ROUTE_NOT_FOUND`, `INVALID_JSON`, `PAYLOAD_TOO_LARGE`, `TOO_MANY_REQUESTS`, `INTERNAL`, `USER_NOT_FOUND`, `REQUIRED_FIELD`, `FIELD_TOO_LONG`, `INVALID_TAXPAYER_NUMBER`, `INVALID_REGIME`, `BUSINESS_NOT_FOUND`, `BUSINESS_NAME_TAKEN`, `INVALID_DATE`, `FISCAL_YEAR_NOT_FOUND`, `FISCAL_YEAR_OVERLAP`, `FISCAL_YEAR_CLOSED`, `DATE_OUTSIDE_FISCAL_YEAR`, `INVALID_ID`, `INVALID_AMOUNT`, `INVALID_QUANTITY`, `AMOUNT_RECEIVED_TOO_HIGH`, `INVALID_PAYMENT_METHOD`, `INVALID_CATEGORY`, `CATEGORY_TYPE_MISMATCH`, `CATEGORY_NOT_FOUND`, `CATEGORY_ALREADY_EXISTS`, `INVALID_ACCOUNT_CODE`, `OPERATION_NOT_FOUND`, `OPERATION_ID_IN_USE`, `OPERATION_CANCELLED`, `OPERATION_TYPE_CANNOT_CHANGE`, `FISCAL_YEAR_MISMATCH`, `RECEIPT_NOT_UPLOADED`, `INVALID_RECEIPT_PATH`, `INVALID_RECEIPT_TYPE`, `RECEIPT_TOO_LARGE`, `RECEIPT_NOT_FOUND`, `TOO_MANY_RECEIPTS`, `INVALID_PAGE`, `NO_OPERATIONS_TO_CHECK`, `DSF_NOT_READY`, `BLOCKING_ALERTS_OPEN`, `DSF_NOT_FOUND`, `REOPEN_NOT_ALLOWED`, `EXPORT_REQUIRED_BEFORE_CLOSING`, `DSF_NOT_GENERATED`.
+Codes d'erreur métier (champ `error.code` du corps de réponse ; les codes propres au paiement sont listés en section 14.2) : `INVALID_INPUT`, `AUTH_REQUIRED`, `INVALID_PHONE`, `WEAK_PASSWORD`, `PHONE_ALREADY_REGISTERED`, `INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`, `ACCOUNT_SUSPENDED`, `INVALID_RECOVERY_CODE`, `SESSION_EXPIRED`, `ROUTE_NOT_FOUND`, `INVALID_JSON`, `PAYLOAD_TOO_LARGE`, `TOO_MANY_REQUESTS`, `INTERNAL`, `USER_NOT_FOUND`, `REQUIRED_FIELD`, `FIELD_TOO_LONG`, `INVALID_TAXPAYER_NUMBER`, `INVALID_REGIME`, `BUSINESS_NOT_FOUND`, `BUSINESS_NAME_TAKEN`, `INVALID_DATE`, `FISCAL_YEAR_NOT_FOUND`, `FISCAL_YEAR_OVERLAP`, `FISCAL_YEAR_CLOSED`, `DATE_OUTSIDE_FISCAL_YEAR`, `INVALID_ID`, `INVALID_AMOUNT`, `INVALID_QUANTITY`, `AMOUNT_RECEIVED_TOO_HIGH`, `INVALID_PAYMENT_METHOD`, `INVALID_CATEGORY`, `CATEGORY_TYPE_MISMATCH`, `CATEGORY_NOT_FOUND`, `CATEGORY_ALREADY_EXISTS`, `INVALID_ACCOUNT_CODE`, `OPERATION_NOT_FOUND`, `OPERATION_ID_IN_USE`, `OPERATION_CANCELLED`, `OPERATION_TYPE_CANNOT_CHANGE`, `FISCAL_YEAR_MISMATCH`, `RECEIPT_NOT_UPLOADED`, `INVALID_RECEIPT_PATH`, `INVALID_RECEIPT_TYPE`, `RECEIPT_TOO_LARGE`, `RECEIPT_NOT_FOUND`, `TOO_MANY_RECEIPTS`, `INVALID_PAGE`, `NO_OPERATIONS_TO_CHECK`, `DSF_NOT_READY`, `BLOCKING_ALERTS_OPEN`, `DSF_NOT_FOUND`, `REOPEN_NOT_ALLOWED`, `EXPORT_REQUIRED_BEFORE_CLOSING`, `DSF_NOT_GENERATED`.
 
 
 ## 2. Types partagés
@@ -119,7 +121,7 @@ Erreurs : `INVALID_PHONE`, `WEAK_PASSWORD`, `PHONE_ALREADY_REGISTERED` (409).
 
 ### `POST /v1/auth/login` : Public (UC2)
 Corps : `{ phone: string; password: string }`. Réponse : `{ user: User; session: Session }`.
-Erreurs : `INVALID_PHONE` (« Ce numéro ne semble pas correct »), `INVALID_CREDENTIALS` (« Mot de passe incorrect, réessayez »), `ACCOUNT_LOCKED` (5 échecs : bloqué 15 minutes, `retryAfterSeconds`).
+Erreurs : `INVALID_PHONE` (« Ce numéro ne semble pas correct »), `INVALID_CREDENTIALS` (« Mot de passe incorrect, réessayez »), `ACCOUNT_LOCKED` (HTTP 429 ; 5 échecs : bloqué 15 minutes, ou verrou posé par un administrateur : 24 h ; `retryAfterSeconds`), `ACCOUNT_SUSPENDED` (HTTP 403 : compte suspendu par l'administration, bon mot de passe uniquement). En-tête facultatif `X-App-Version` (ex. `1.0.3`) : noté dans l'historique de connexion.
 
 ### `POST /v1/auth/refresh` : Public
 Corps : `{ refreshToken: string }`. Réponse : `{ session: Session }`. Erreur : `SESSION_EXPIRED` (401).
@@ -320,7 +322,7 @@ Erreurs : `DSF_NOT_GENERATED` (422 : générer d'abord la DSF ; un exercice rouv
 ## 12. Suppression du compte
 
 ### `POST /v1/me/delete` : Connecté
-Corps : `{ password: string }`. Réponse : `{ ok: true }`. Supprime **définitivement** le compte, ses entreprises, exercices, opérations, alertes, DSF et tous ses fichiers (justificatifs, exports). Le mot de passe est redemandé et compte comme une tentative de connexion (`INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`). Après la réponse, effacer la session et les données locales. Google Play exige aussi une adresse web publique de demande de suppression : à préparer avec la fiche de l'application.
+Corps : `{ password: string }`. Réponse : `{ ok: true }`. Supprime **définitivement** le compte, ses entreprises, exercices, opérations, alertes, DSF et tous ses fichiers (justificatifs, exports). Le mot de passe est redemandé et compte comme une tentative de connexion (`INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`). Après la réponse, effacer la session et les données locales. Cette route reste permise à un compte suspendu. Google Play exige aussi une adresse web publique de demande de suppression : à préparer avec la fiche de l'application.
 
 ## 13. Synchronisation hors ligne (UC14)
 
