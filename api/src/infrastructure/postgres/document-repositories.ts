@@ -1,5 +1,5 @@
 import { ChangeCursor } from "../../domain/sync/change-cursor";
-import { Pool } from "pg";
+import type { SqlPool } from "./pool";
 import { BusinessRepository, FiscalYearRepository } from "../../application/ports/business";
 import {
   AlertRepository,
@@ -20,7 +20,7 @@ import { inTransaction } from "./pool";
 type Row<T> = { data: T };
 
 export class PostgresBusinessRepository implements BusinessRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async list(ownerId: string): Promise<Business[]> {
     const { rows } = await this.pool.query<Row<Business>>("select data from public.businesses where owner_id = $1", [
@@ -47,7 +47,7 @@ export class PostgresBusinessRepository implements BusinessRepository {
 }
 
 export class PostgresFiscalYearRepository implements FiscalYearRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async list(ownerId: string, businessId: string): Promise<FiscalYear[]> {
     const { rows } = await this.pool.query<Row<FiscalYear>>(
@@ -75,7 +75,7 @@ export class PostgresFiscalYearRepository implements FiscalYearRepository {
 }
 
 export class PostgresOperationRepository implements OperationRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async listByFiscalYear(ownerId: string, businessId: string, fiscalYearId: string): Promise<Operation[]> {
     const { rows } = await this.pool.query<Row<Operation>>(
@@ -121,7 +121,7 @@ export class PostgresOperationRepository implements OperationRepository {
 }
 
 export class PostgresCategoryRepository implements CategoryRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async listCustom(ownerId: string, businessId: string): Promise<CustomCategory[]> {
     const { rows } = await this.pool.query<Row<CustomCategory>>(
@@ -149,7 +149,7 @@ export class PostgresCategoryRepository implements CategoryRepository {
 }
 
 export class PostgresCustomerRepository implements CustomerRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async list(ownerId: string, businessId: string): Promise<Customer[]> {
     const { rows } = await this.pool.query<Row<Customer>>(
@@ -169,7 +169,7 @@ export class PostgresCustomerRepository implements CustomerRepository {
 }
 
 export class PostgresAlertRepository implements AlertRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async list(ownerId: string, businessId: string, fiscalYearId: string): Promise<Alert[]> {
     const { rows } = await this.pool.query<Row<Alert>>(
@@ -197,7 +197,7 @@ export class PostgresAlertRepository implements AlertRepository {
 }
 
 export class PostgresDsfRepository implements DsfRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async find(ownerId: string, businessId: string, fiscalYearId: string): Promise<DsfStatement | null> {
     const { rows } = await this.pool.query<Row<DsfStatement>>(

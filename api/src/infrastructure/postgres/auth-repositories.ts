@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import type { SqlPool } from "./pool";
 import { Credential, CredentialRepository, UserRepository } from "../../application/ports/auth";
 import { User } from "../../domain/auth/user";
 import { inTransaction } from "./pool";
@@ -18,7 +18,7 @@ const toCredential = (row: CredentialRow): Credential => ({
 });
 
 export class PostgresCredentialRepository implements CredentialRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async find(userId: string): Promise<Credential | null> {
     const { rows } = await this.pool.query<CredentialRow>("select * from public.credentials where user_id = $1", [
@@ -69,7 +69,7 @@ export class PostgresCredentialRepository implements CredentialRepository {
 }
 
 export class PostgresUserRepository implements UserRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: SqlPool) {}
 
   async find(userId: string): Promise<User | null> {
     const { rows } = await this.pool.query<{ data: User & { pending?: boolean } }>(

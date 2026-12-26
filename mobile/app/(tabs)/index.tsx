@@ -1,2 +1,2 @@
-import PublicHomeScreen from '../../src/features/products/components/PublicHomeScreen';
-export default PublicHomeScreen;
+import DashboardScreen from '../../src/features/products/components/DashboardScreen';
+export default DashboardScreen;

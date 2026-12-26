@@ -1,51 +1,32 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Business, FiscalYear, Session, User } from '../api/client';
 
-const SESSION_KEY = '@cbt/session/v1';
+const SESSION_KEY = '@cbt:session';
 
-export interface StoredSession {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-  user?: {
-    id: string;
-    phone: string;
-    createdAt: number;
-    activeBusinessId: string | null;
-  } | null;
+export interface StoredSession extends Session {
+  user?: User | null;
+  businesses?: Business[];
   activeBusinessId?: string | null;
+  fiscalYears?: FiscalYear[];
   lastRecoveryCode?: string | null;
 }
 
 export async function saveSession(session: StoredSession): Promise<void> {
-  try {
-    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  } catch {
-    // Ignore storage write errors in restricted runtimes.
-  }
+  await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
 export async function loadSession(): Promise<StoredSession | null> {
   try {
     const raw = await AsyncStorage.getItem(SESSION_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredSession>;
-    if (
-      typeof parsed.accessToken === 'string' &&
-      typeof parsed.refreshToken === 'string' &&
-      typeof parsed.expiresIn === 'number'
-    ) {
-      return parsed as StoredSession;
-    }
-    return null;
+    const parsed = JSON.parse(raw) as StoredSession;
+    if (!parsed?.accessToken || !parsed?.refreshToken) return null;
+    return parsed;
   } catch {
     return null;
   }
 }
 
 export async function clearSession(): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(SESSION_KEY);
-  } catch {
-    // Ignore storage clear errors.
-  }
+  await AsyncStorage.removeItem(SESSION_KEY);
 }

@@ -1,1 +1,1 @@
-export const colors = { primary: '#E8325F' };
+export { COLORS, colors } from '../theme/colors';

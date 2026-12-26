@@ -3,17 +3,18 @@ export const spacing = {
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 24,
-  '2xl': 32,
-  '3xl': 48,
+  xl: 20,
+  '2xl': 24,
+  '3xl': 32,
+  section: 40,
 } as const;
 
 export const radius = {
   sm: 8,
-  md: 12,
+  DEFAULT: 12,
+  md: 14,
   lg: 16,
   xl: 20,
   '2xl': 24,
-  '3xl': 32,
   full: 9999,
 } as const;

@@ -1,1 +1,1 @@
-export const setupInterceptors = () => undefined;
+export { ApiError, configureApiAuth } from './client';

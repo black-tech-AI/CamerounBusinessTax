@@ -21,10 +21,18 @@ import { Ports } from "./container";
 
 /** The real adapters: Supabase Auth, PostgreSQL and Storage. Nothing here is simulated. */
 export function buildProductionPorts(config: Config): { ports: Ports; close: () => Promise<void> } {
-  const pool = createPool(config.DATABASE_URL);
+  const pool = createPool({
+    databaseUrl: config.DATABASE_URL,
+    supabaseUrl: config.SUPABASE_URL,
+    serviceRoleKey: config.SUPABASE_SERVICE_ROLE_KEY,
+    driver: config.DATABASE_DRIVER,
+  });
   const admin = createAdminClient(config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY);
   const publicClient = createPublicClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
-  const identity = new SupabaseIdentityProvider(admin, publicClient, pool);
+  const identity = new SupabaseIdentityProvider(admin, publicClient, pool, {
+    supabaseUrl: config.SUPABASE_URL,
+    serviceRoleKey: config.SUPABASE_SERVICE_ROLE_KEY,
+  });
 
   return {
     close: () => pool.end(),

@@ -1,5 +1,5 @@
 import { SupabaseClient } from "@supabase/supabase-js";
-import { Pool } from "pg";
+import type { SqlPool } from "../postgres/pool";
 import { IdentityProvider, Session, TokenVerifier } from "../../application/ports/auth";
 import { conflictError } from "../../domain/shared/errors";
 
@@ -23,13 +23,16 @@ export class SupabaseIdentityProvider implements IdentityProvider, TokenVerifier
   constructor(
     private readonly admin: SupabaseClient,
     private readonly publicClient: SupabaseClient,
-    private readonly pool: Pool,
+    private readonly pool: SqlPool,
+    private readonly restAuth: { supabaseUrl: string; serviceRoleKey: string },
   ) {}
 
   async findUserIdByPhone(phone: string): Promise<string | null> {
-    const { rows } = await this.pool.query<{ id: string }>("select id from auth.users where email = $1 limit 1", [
-      technicalEmail(phone),
-    ]);
+    // The technical email lives only in auth.users; the profile row stores the real phone number.
+    const { rows } = await this.pool.query<{ id: string }>(
+      "select id from public.users where data->>phone = $1 limit 1",
+      [phone],
+    );
     return rows[0]?.id ?? null;
   }
 
@@ -77,8 +80,17 @@ export class SupabaseIdentityProvider implements IdentityProvider, TokenVerifier
   }
 
   async revokeSessions(userId: string): Promise<void> {
-    // Deleting the sessions also removes their refresh tokens (cascade).
-    await this.pool.query("delete from auth.sessions where user_id = $1", [userId]);
+    // GoTrue's admin logout revokes every session (and refresh token) of the user over HTTPS.
+    const response = await fetch(`${this.restAuth.supabaseUrl}/auth/v1/admin/users/${userId}/logout`, {
+      method: "POST",
+      headers: {
+        apikey: this.restAuth.serviceRoleKey,
+        Authorization: `Bearer ${this.restAuth.serviceRoleKey}`,
+      },
+    });
+    if (!response.ok && response.status !== 404) {
+      throw new Error(`Supabase admin logout failed (${response.status}): ${await response.text()}`);
+    }
   }
 
   /** Asks Supabase Auth, which also rejects tokens of revoked sessions. */
